@@ -1,0 +1,10 @@
+{
+  "name": "bun-rdp-cli",
+  "version": "1.0.0",
+  "description": "Command-line interface for bun-rdp",
+  "main": "index.ts",
+  "bin": {
+    "bun-rdp": "./bin.ts"
+  },
+  "dependencies": {}
+}

@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "bin": {
+    "bun-rdp": "./packages/cli/bin.ts"
+  },
   "scripts": {
     "server": "bun run server/index.ts",
     "server:prod": "BUN_RDP_PRINT_TOKEN=1 bun run server/index.ts",

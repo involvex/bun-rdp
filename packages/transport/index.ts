@@ -1,6 +1,6 @@
 import type { ServerWebSocket, TLSOptions } from 'bun';
 import { AuditLogger } from '../audit';
-import { decodeMessage, encodeMessage, type RdpMessage } from '../core-protocol';
+import { type RdpMessage, decodeMessage, encodeMessage } from '../core-protocol';
 import { IPAllowlist } from '../security/ip-allowlist';
 import { RateLimiter } from '../security/rate-limiter';
 
@@ -27,12 +27,14 @@ export class WsTransport {
 
   constructor(
     private port = 9001,
-    private tls?: TLSOptions
+    private tls?: TLSOptions,
+    private hostname = process.env.BUN_RDP_HOST ?? '0.0.0.0'
   ) {}
 
   start(): void {
     Bun.serve({
       port: this.port,
+      hostname: this.hostname,
       tls: this.tls,
       websocket: {
         open: (ws) => {

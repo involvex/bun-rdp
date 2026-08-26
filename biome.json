@@ -3,12 +3,11 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "preset": "recommended",
+      "recommended": true,
       "suspicious": {
         "noExplicitAny": "warn",
         "noConsole": "off",
-        "noAssignInExpressions": "off",
-        "noTemplateCurlyInString": "off"
+        "noAssignInExpressions": "off"
       },
       "style": {
         "useConst": "error",
@@ -35,14 +34,6 @@
     }
   },
   "files": {
-    "includes": [
-      "**/*.ts",
-      "**/*.tsx",
-      "**/*.js",
-      "**/*.jsx",
-      "!!**/dist",
-      "!!**/node_modules",
-      "!!**/*.min.js"
-    ]
+    "ignore": ["**/dist/**", "**/node_modules/**", "**/*.min.js"]
   }
 }

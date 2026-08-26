@@ -20,7 +20,7 @@ const BITRATE = Number(process.env.BITRATE ?? 2_000_000);
 const AUDIO = process.env.AUDIO !== 'false';
 const TRAY = process.env.BUN_RDP_TRAY !== 'false';
 const HEADLESS = process.env.BUN_RDP_HEADLESS === 'true'; // service mode
-const NO_AUTH = process.env.BUN_RDP_NO_AUTH === 'true'; // dev mode — skip auth
+const NO_AUTH = process.env.BUN_RDP_NO_AUTH === 'true' || process.env.BUN_RDP_NO_AUTH === '1'; // dev mode — skip auth
 
 // ── CLI flags ─────────────────────────────────────────────────────────────────
 if (process.argv.includes('--gen-secret')) {
@@ -38,12 +38,14 @@ async function main() {
   const tls = tlsCfg ? { cert: tlsCfg.cert, key: tlsCfg.key } : undefined;
 
   // ── Screen capture ────────────────────────────────────────────────────────
+  log.info('server', 'Initializing screen capture…');
   const capture = new ScreenCapture();
   const backend = capture.init();
   log.info('server', `Capture: ${backend}`);
   const { width, height } = capture.dimensions;
 
   // ── Encoder + ABR ─────────────────────────────────────────────────────────
+  log.info('server', 'Initializing H.264 encoder…');
   const encoder = new H264Encoder({
     width,
     height,
@@ -109,13 +111,16 @@ async function main() {
         if (msg.inputType === 'keyboard') sendKeyboardInput(msg.keyCode ?? 0, msg.keyDown ?? false);
         if (msg.inputType === 'wheel') sendMouseWheel(msg.delta ?? 0);
         break;
-      case MessageType.PING:
-        abr.addSample(Date.now() - (pings.get(clientId) ?? msg.timestamp));
+      case MessageType.PING: {
+        // pings map stores 0 until first sample — fall back to the client's timestamp
+        const sentAt = pings.get(clientId) ?? 0;
+        abr.addSample(sentAt > 0 ? Date.now() - sentAt : Date.now() - msg.timestamp);
         transport.send(clientId, {
           type: MessageType.PING,
           timestamp: Date.now(),
         });
         break;
+      }
       case MessageType.CLIPBOARD:
         audit.clipboardIn(clientId, msg.format);
         clipboard.setClipboard({
@@ -126,7 +131,14 @@ async function main() {
     }
   });
 
-  transport.start();
+  try {
+    transport.start();
+  } catch (e) {
+    console.error(
+      `[server] Failed to bind port ${PORT}: ${e instanceof Error ? e.message : e}. Another bun-rdp instance is likely running — stop it or set PORT.`
+    );
+    process.exit(1);
+  }
 
   // ── Clipboard + Cursor ────────────────────────────────────────────────────
   const clipboard = new ClipboardMonitor((payload) =>

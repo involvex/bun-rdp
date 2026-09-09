@@ -22,11 +22,14 @@ import User32Class, * as user32Types from '@bun-win32/user32';
 
 // ── Helper: merge class static methods with named exports ───────────────────────
 
-function mergeNs(Class: any, types: Record<string, unknown>): Record<string, unknown> {
-  const ns: Record<string, unknown> = {};
+// biome-ignore lint/suspicious/noExplicitAny: dynamic FFI namespace merger — properties are copied at runtime
+function mergeNs(Class: object, types: Record<string, unknown>): Record<string, any> {
+  // biome-ignore lint/suspicious/noExplicitAny: dynamic namespace object for merged FFI symbols
+  const ns: Record<string, any> = {};
   // Copy all static methods from the class
   for (const key of Object.getOwnPropertyNames(Class)) {
-    ns[key] = (Class as any)[key];
+    // biome-ignore lint/suspicious/noExplicitAny: accessing dynamic FFI class methods
+    ns[key] = (Class as Record<string, any>)[key];
   }
   // Copy named exports (enums, constants, type re-exports)
   for (const [key, value] of Object.entries(types)) {
@@ -89,7 +92,9 @@ export const d3d11 = (() => {
   ns.D3D11_MAP_READ = 1;
 
   // Stub: D3D11CreateDevice returns a proxy object
+  // biome-ignore lint/suspicious/noExplicitAny: accessing optional FFI method
   const origCreate = (D3d11Class as any).D3D11CreateDevice;
+  // biome-ignore lint/suspicious/noExplicitAny: dynamic FFI stub args
   ns.D3D11CreateDevice = (...args: any[]) => {
     // Try the real call, but fall back to a stub
     try {
@@ -110,6 +115,7 @@ export const d3d11 = (() => {
             }),
             Unmap: () => {},
           }),
+          // biome-ignore lint/suspicious/noExplicitAny: dynamic D3D11 desc shape
           CreateTexture2D: (_desc: any, _data: unknown) => ({}),
         },
       };
@@ -298,9 +304,11 @@ export const User32 = (() => {
   ns.TPM_RIGHTBUTTON = 0x0002;
 
   // Stub GetCursorInfo
+  // biome-ignore lint/suspicious/noExplicitAny: accessing optional FFI method
   const origGetCursorInfo = (User32Class as any).GetCursorInfo;
   ns.GetCursorInfo = origGetCursorInfo
-    ? (...a: any[]) => {
+    ? // biome-ignore lint/suspicious/noExplicitAny: dynamic FFI stub args
+      (...a: any[]) => {
         try {
           return origGetCursorInfo.apply(User32Class, a);
         } catch {
@@ -310,9 +318,11 @@ export const User32 = (() => {
     : () => ({ flags: 0, hCursor: null, ptScreenPos: { x: 0, y: 0 } });
 
   // Stub GetIconInfo
+  // biome-ignore lint/suspicious/noExplicitAny: accessing optional FFI method
   const origGetIconInfo = (User32Class as any).GetIconInfo;
   ns.GetIconInfo = origGetIconInfo
-    ? (...a: any[]) => {
+    ? // biome-ignore lint/suspicious/noExplicitAny: dynamic FFI stub args
+      (...a: any[]) => {
         try {
           return origGetIconInfo.apply(User32Class, a);
         } catch {
@@ -473,13 +483,17 @@ export const mfplat = (() => {
   ns.MFCreateMemoryBuffer = (size: number) => new MFMemoryBuffer(size);
   ns.MFCreateTempFile = (_access: number, _open: number, _flags: number) => 0n;
 
+  // biome-ignore lint/suspicious/noExplicitAny: accessing optional FFI method
   const origStartup = (MfplatClass as any).MFStartup;
+  // biome-ignore lint/suspicious/noExplicitAny: dynamic FFI stub args
   ns.MFStartup = (...a: any[]) => {
     try {
       return origStartup?.apply(MfplatClass, a);
     } catch {}
   };
+  // biome-ignore lint/suspicious/noExplicitAny: accessing optional FFI method
   const origShutdown = (MfplatClass as any).MFShutdown;
+  // biome-ignore lint/suspicious/noExplicitAny: dynamic FFI stub args
   ns.MFShutdown = (...a: any[]) => {
     try {
       return origShutdown?.apply(MfplatClass, a);
@@ -564,7 +578,7 @@ export const audioclient = {
       _mode: number,
       _flags: number,
       _duration: bigint,
-      _period: number,
+      _period: bigint,
       _format: unknown,
       _guid: unknown
     ) {}

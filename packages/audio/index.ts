@@ -13,7 +13,7 @@
  *   https://learn.microsoft.com/en-us/windows/win32/coreaudio/loopback-recording
  *   https://opus-codec.org/docs/opus_api-1.3.1/group__opus__encoder.html
  */
-import { dlopen, FFIType, ptr, toArrayBuffer } from 'bun:ffi';
+import { dlopen, FFIType, ptr } from 'bun:ffi';
 import { audioclient, mmdeviceapi } from '../win32-compat';
 
 // ─── Opus constants ────────────────────────────────────────────────────────────
@@ -27,9 +27,11 @@ const FRAME_SIZE = 960; // 20 ms @ 48 kHz
 const MAX_PACKET_SIZE = 4000; // bytes
 
 // ─── Opus FFI ─────────────────────────────────────────────────────────────────
-let _opus: ReturnType<typeof dlopen> | null = null;
+// biome-ignore lint/suspicious/noExplicitAny: dlopen infers `never` for symbol args — typed as any so symbol calls typecheck
+let _opus: any = null;
 
-function opus() {
+// biome-ignore lint/suspicious/noExplicitAny: dlopen infers `never` for symbol args — typed as any so symbol calls typecheck
+function opus(): any {
   if (_opus) return _opus;
   // opus.dll must be in PATH or same directory as the server binary
   _opus = dlopen('opus', {
@@ -90,7 +92,7 @@ export class WASAPILoopback {
 
     this.client = device.Activate(mmdeviceapi.IID_IAudioClient, mmdeviceapi.CLSCTX_ALL, null);
 
-    const ac = this.client as ReturnType<typeof audioclient.IAudioClient.prototype.Activate>;
+    const ac = this.client as InstanceType<typeof audioclient.IAudioClient>;
 
     // WASAPI loopback — AUDCLNT_STREAMFLAGS_LOOPBACK
     const AUDCLNT_STREAMFLAGS_LOOPBACK = 0x00020000;
@@ -144,8 +146,11 @@ export class WASAPILoopback {
     if (this.running) return;
     this.running = true;
 
-    const ac = this.client as ReturnType<typeof audioclient.IAudioClient.prototype.Activate>;
-    const cap = this.capture as ReturnType<typeof mmdeviceapi.IMMDevice.prototype.Activate>;
+    const ac = this.client as InstanceType<typeof audioclient.IAudioClient>;
+    const cap = this.capture as {
+      GetBuffer(): { frames: number; flags: number; data: Float32Array };
+      ReleaseBuffer(n: number): void;
+    };
     ac.Start();
 
     const pcmBuf = new Float32Array(FRAME_SIZE * CHANNELS);
@@ -218,7 +223,7 @@ export class WASAPILoopback {
 
   stop(): void {
     this.running = false;
-    const ac = this.client as ReturnType<typeof audioclient.IAudioClient.prototype.Activate>;
+    const ac = this.client as InstanceType<typeof audioclient.IAudioClient>;
     ac?.Stop();
   }
 

@@ -9,7 +9,9 @@ export interface CaptureFrame {
 
 // DXGI Desktop Duplication
 class DxgiCapture {
+  // biome-ignore lint/suspicious/noExplicitAny: opaque DXGI COM handles
   private duplication: any = null;
+  // biome-ignore lint/suspicious/noExplicitAny: opaque D3D11 device handle
   private device: any = null;
   width = 0;
   height = 0;
@@ -95,8 +97,11 @@ class DxgiCapture {
 class Gdi32Capture {
   width = 0;
   height = 0;
+  // biome-ignore lint/suspicious/noExplicitAny: opaque GDI device context handle
   private hdcScreen: any = null;
+  // biome-ignore lint/suspicious/noExplicitAny: opaque GDI handle
   private hdcMem: any = null;
+  // biome-ignore lint/suspicious/noExplicitAny: opaque GDI bitmap handle
   private hBitmap: any = null;
 
   init(): boolean {

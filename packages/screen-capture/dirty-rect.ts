@@ -13,7 +13,6 @@
  *
  * Bandwidth savings on a typical idle desktop: ~70–85 %.
  */
-import type { dxgi } from '../win32-compat';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -125,9 +124,23 @@ export class DirtyRectTracker {
    * Must be called AFTER AcquireNextFrame and BEFORE ReleaseFrame.
    */
   query(): DirtyInfo {
-    const dup = this.duplication as ReturnType<
-      typeof dxgi.IDXGIOutputDuplication.prototype.AcquireNextFrame
-    >;
+    const dup = this.duplication as {
+      GetFrameDirtyRects(): Array<{
+        left: number;
+        top: number;
+        right: number;
+        bottom: number;
+      }> | null;
+      GetFrameMoveRects(): Array<{
+        SourcePoint: { x: number; y: number };
+        DestinationRect: {
+          left: number;
+          top: number;
+          right: number;
+          bottom: number;
+        };
+      }> | null;
+    };
 
     const rawDirty: Rect[] = [];
     const rawMove: MoveRect[] = [];

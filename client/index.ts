@@ -1,6 +1,6 @@
-import { MessageType, decodeMessage, encodeMessage } from '../packages/core-protocol';
+import { decodeMessage, encodeMessage, MessageType } from '../packages/core-protocol';
 import { CanvasRenderer } from './renderer/canvas';
-import { WebCodecsDecoder, isWebCodecsSupported } from './renderer/webcodecs';
+import { isWebCodecsSupported, WebCodecsDecoder } from './renderer/webcodecs';
 import { WebGPURenderer } from './renderer/webgpu';
 
 // Pin IPv4 — avoids Windows resolving localhost to ::1 against an IPv4-only listener

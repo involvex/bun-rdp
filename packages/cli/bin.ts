@@ -8,36 +8,36 @@
  *   bun-rdp client         Start the headless CLI client
  *   bun-rdp build          Build server binary and web-ui bundle
  */
-import { $ } from "bun";
+import { $ } from 'bun';
 
 const args = process.argv.slice(2);
-const cmd = args[0] ?? "start";
+const cmd = args[0] ?? 'start';
 
 switch (cmd) {
-  case "start":
-  case "dev": {
-    console.log("🚀 Starting bun-rdp (server + web-ui)…");
+  case 'start':
+  case 'dev': {
+    console.log('🚀 Starting bun-rdp (server + web-ui)…');
     await $`bun run dev`;
     break;
   }
-  case "server": {
-    console.log("🖥️ Starting bun-rdp server…");
+  case 'server': {
+    console.log('🖥️ Starting bun-rdp server…');
     await $`bun run server/index.ts`;
     break;
   }
-  case "client": {
-    console.log("💻 Starting bun-rdp headless client…");
+  case 'client': {
+    console.log('💻 Starting bun-rdp headless client…');
     await $`bun run client/index.ts`;
     break;
   }
-  case "build": {
-    console.log("📦 Building bun-rdp release bundle…");
+  case 'build': {
+    console.log('📦 Building bun-rdp release bundle…');
     await $`bun run scripts/build.ts`;
     break;
   }
-  case "--help":
-  case "-h":
-  case "help": {
+  case '--help':
+  case '-h':
+  case 'help': {
     console.log(`
   bun-rdp CLI
 

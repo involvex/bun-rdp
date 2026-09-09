@@ -22,10 +22,11 @@
     "lint": "bunx @biomejs/biome check .",
     "lint:fix": "bunx @biomejs/biome check --write .",
     "format": "bunx @biomejs/biome format --write .",
-    "release": "bun run build && bun run installer"
+    "release": "bun run build && bun run installer",
+    "prebuild": "bun run format && bun run lint:fix && bun run typecheck"
   },
   "dependencies": {
-    "bun-win32": "^1.0.5",
+    "bun-win32": "2.0.2",
     "selfsigned": "5.5.0"
   },
   "overrides": {
@@ -94,9 +95,10 @@
     "@bun-win32/xinput9_1_0": "1.0.0"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.5.12",
+    "@types/bun": "1.4.2",
+    "@webgpu/types": "0.1.72",
     "typescript": "^5.0.0",
-    "vite": "^5.0.0",
-    "@types/bun": "latest",
-    "@biomejs/biome": "^1.9.4"
+    "vite": "^5.0.0"
   }
 }

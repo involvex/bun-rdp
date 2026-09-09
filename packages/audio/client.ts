@@ -26,7 +26,7 @@ export async function isOpusSupported(): Promise<boolean> {
       sampleRate: OPUS_SAMPLE_RATE,
       numberOfChannels: OPUS_CHANNELS,
     });
-    return supported;
+    return supported ?? false;
   } catch {
     return false;
   }
@@ -91,7 +91,10 @@ export class OpusPlayer {
   framesDecoded = 0;
 
   async init(): Promise<void> {
-    this.ctx = new AudioContext({ sampleRate: OPUS_SAMPLE_RATE, latencyHint: 'interactive' });
+    this.ctx = new AudioContext({
+      sampleRate: OPUS_SAMPLE_RATE,
+      latencyHint: 'interactive',
+    });
 
     // Load AudioWorklet processor
     const blob = new Blob([WORKLET_SRC], { type: 'application/javascript' });

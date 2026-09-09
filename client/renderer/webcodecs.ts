@@ -30,7 +30,7 @@ export async function isWebCodecsSupported(): Promise<boolean> {
       codec: H264_CODEC,
       hardwareAcceleration: 'prefer-hardware',
     });
-    return supported;
+    return supported ?? false;
   } catch {
     return false;
   }
@@ -86,9 +86,11 @@ export class WebCodecsDecoder {
       codedWidth: width,
       codedHeight: height,
       hardwareAcceleration: (this.cfg.hwAccel ?? true) ? 'prefer-hardware' : 'prefer-software',
+      // `latencyMode` is a newer spec addition not yet in TS 5.9's lib.dom.d.ts —
+      // kept at runtime for browsers that support it, alongside optimizeForLatency.
       latencyMode: this.cfg.latencyMode ?? 'realtime',
       optimizeForLatency: (this.cfg.latencyMode ?? 'realtime') === 'realtime',
-    });
+    } as VideoDecoderConfig);
 
     console.log(`[decoder] WebCodecs H.264 ready — ${width}x${height}`);
   }

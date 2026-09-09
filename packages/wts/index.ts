@@ -48,9 +48,11 @@ export const WTS_INFO_CLASS = {
 } as const;
 export type WtsInfoClass = (typeof WTS_INFO_CLASS)[keyof typeof WTS_INFO_CLASS];
 
-let _lib: ReturnType<typeof dlopen> | null = null;
+// biome-ignore lint/suspicious/noExplicitAny: dlopen infers `never` for symbol args — typed as any so symbol calls typecheck
+let _lib: any = null;
 
-function lib() {
+// biome-ignore lint/suspicious/noExplicitAny: dlopen infers `never` for symbol args — typed as any so symbol calls typecheck
+function lib(): any {
   if (_lib) return _lib;
   _lib = dlopen('wtsapi32', {
     WTSEnumerateSessionsW: {
@@ -90,7 +92,10 @@ function lib() {
 }
 
 const WTS_CURRENT_SERVER = null;
-type BunFFI = { viewSource(ptr: bigint, len: number): ArrayBuffer; ptr(addr: bigint): unknown };
+type BunFFI = {
+  viewSource(ptr: bigint, len: number): ArrayBuffer;
+  ptr(addr: bigint): unknown;
+};
 const ffi = () => (Bun as unknown as { FFI: BunFFI }).FFI;
 
 function readWString(buf: ArrayBuffer, maxBytes = 512): string {

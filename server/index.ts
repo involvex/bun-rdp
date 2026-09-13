@@ -204,6 +204,7 @@ async function main() {
   // ── Capture + encode loop ─────────────────────────────────────────────────
   let frameCount = 0;
   let skipCount = 0;
+  let firstFrameSent = false;
   const interval = Math.floor(1000 / FPS);
 
   setInterval(() => {
@@ -221,7 +222,25 @@ async function main() {
     }
 
     const encoded = encoder.encodeFrame(frame.data);
-    if (!encoded) return;
+    if (!encoded) {
+      // Encoder may return null for first few frames while buffering
+      // Try to force flush to get initial keyframe
+      if (!firstFrameSent) {
+        const flushed = encoder.forceFlush();
+        for (const ef of flushed) {
+          transport.broadcast({
+            type: MessageType.FRAME,
+            timestamp: Date.now(),
+            width,
+            height,
+            keyframe: ef.keyframe,
+            data: ef.data,
+          });
+          firstFrameSent = true;
+        }
+      }
+      return;
+    }
 
     transport.broadcast({
       type: MessageType.FRAME,
@@ -232,6 +251,7 @@ async function main() {
       rects: isFullFrame ? undefined : dirty?.dirtyRects,
       data: encoded.data,
     });
+    firstFrameSent = true;
 
     const cursorMsg = cursorCap.poll();
     if (cursorMsg) transport.broadcast(cursorMsg);

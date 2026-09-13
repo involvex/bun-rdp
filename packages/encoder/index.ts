@@ -123,9 +123,11 @@ export interface EncodedFrame {
 
 export class H264Encoder {
   private writer: unknown = null; // IMFSinkWriter
+  private byteStream: unknown = null; // IMFByteStream
   private streamIndex = 0;
   private frameIndex = 0;
   private pts = 0n; // 100-ns units (MF time)
+  private firstFrameFlushed = false;
 
   readonly width: number;
   readonly height: number;
@@ -183,6 +185,7 @@ export class H264Encoder {
       mfplat.MF_OPENMODE_DELETE_IF_EXIST,
       mfplat.MF_FILEFLAGS_NONE
     );
+    this.byteStream = byteStream;
     this.writer = mfreadwrite.MFCreateSinkWriterFromMediaSink(
       // Use a fragmented-MP4 or raw H.264 byte stream sink
       mfreadwrite.MFCreateMPEG4MediaSink(byteStream, outType, null),
@@ -198,6 +201,41 @@ export class H264Encoder {
       `[encoder] H.264 ready — ${this.width}x${this.height} @ ${this.fps}fps` +
         ` ${this.bitrate / 1000}kbps ${this.hwAccel ? '(hw)' : '(sw)'}`
     );
+  }
+
+  /** Re-create the SinkWriter after Finalize() to continue encoding */
+  private _recreateWriter(): void {
+    if (!this.byteStream) return;
+    const outType = mfplat.MFCreateMediaType();
+    outType.SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video);
+    outType.SetGUID(MF_MT_SUBTYPE, MFVideoFormat_H264);
+    outType.SetUINT32(MF_MT_AVG_BITRATE, this.bitrate);
+    outType.SetUINT32(MF_MT_INTERLACE_MODE, 2);
+    outType.SetUINT64(MF_MT_FRAME_SIZE, (BigInt(this.width) << 32n) | BigInt(this.height));
+    outType.SetUINT64(MF_MT_FRAME_RATE, (BigInt(this.fps) << 32n) | 1n);
+    outType.SetUINT64(MF_MT_PIXEL_ASPECT_RATIO, (1n << 32n) | 1n);
+
+    const inType = mfplat.MFCreateMediaType();
+    inType.SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video);
+    inType.SetGUID(MF_MT_SUBTYPE, MFVideoFormat_NV12);
+    inType.SetUINT32(MF_MT_INTERLACE_MODE, 2);
+    inType.SetUINT64(MF_MT_FRAME_SIZE, (BigInt(this.width) << 32n) | BigInt(this.height));
+    inType.SetUINT64(MF_MT_FRAME_RATE, (BigInt(this.fps) << 32n) | 1n);
+    inType.SetUINT64(MF_MT_PIXEL_ASPECT_RATIO, (1n << 32n) | 1n);
+    inType.SetUINT32(MF_MT_ALL_SAMPLES_INDEPENDENT, 1);
+
+    const writerAttrs = mfplat.MFCreateAttributes(2);
+    writerAttrs.SetUINT32(MF_READWRITE_ENABLE_HARDWARE_TRANSFORMS, this.hwAccel ? 1 : 0);
+    writerAttrs.SetUINT32(MF_SINK_WRITER_DISABLE_THROTTLING, 1);
+
+    this.writer = mfreadwrite.MFCreateSinkWriterFromMediaSink(
+      mfreadwrite.MFCreateMPEG4MediaSink(this.byteStream, outType, null),
+      writerAttrs
+    );
+    const w = this.writer as ReturnType<typeof mfreadwrite.MFCreateSinkWriterFromMediaSink>;
+    this.streamIndex = w.AddStream(outType);
+    w.SetInputMediaType(this.streamIndex, inType, null);
+    w.BeginWriting();
   }
 
   // ── Encode one frame ─────────────────────────────────────────────────────
@@ -234,7 +272,24 @@ export class H264Encoder {
     w.WriteSample(this.streamIndex, sample);
 
     // 4. Pull encoded output
-    const encodedBuf = this._drainOutput();
+    let encodedBuf = this._drainOutput();
+
+    // 5. Force flush on first frame to overcome MP4 muxer buffering
+    if (!this.firstFrameFlushed && this.frameIndex === 0) {
+      try {
+        w.Finalize();
+        // Drain any buffered output after finalize
+        const flushedBuf = this._drainOutput();
+        if (flushedBuf) {
+          encodedBuf = flushedBuf;
+        }
+        // Re-create writer for subsequent frames
+        this._recreateWriter();
+      } catch {
+        // Ignore finalize errors
+      }
+      this.firstFrameFlushed = true;
+    }
 
     // Advance counters
     this.pts += this.frameDuration100ns;

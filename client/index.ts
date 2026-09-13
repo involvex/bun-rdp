@@ -80,9 +80,20 @@ function connect(attempt = 0) {
         // Lazy-init decoder + renderer on first frame (we now know dimensions)
         if (!decoder) {
           const webCodecsOk = await isWebCodecsSupported();
+          console.log('[client] First frame received:', {
+            width: msg.width,
+            height: msg.height,
+            keyframe: msg.keyframe ?? false,
+            dataSize: msg.data.length,
+          });
 
           if (webCodecsOk) {
-            decoder = new WebCodecsDecoder({ canvas: canvas! });
+            decoder = new WebCodecsDecoder({
+              canvas: canvas!,
+              onError: (e) => {
+                console.error('[client] Decoder error:', e);
+              },
+            });
             await decoder.init(msg.width, msg.height);
 
             // Try WebGPU renderer — fall back to Canvas 2D
@@ -93,8 +104,17 @@ function connect(attempt = 0) {
               decoder = new WebCodecsDecoder({
                 canvas: canvas!,
                 onFrame: (frame) => {
+                  console.log(
+                    '[client] Frame decoded:',
+                    frame.displayWidth,
+                    'x',
+                    frame.displayHeight
+                  );
                   (renderer as WebGPURenderer).renderFrame(frame);
                   frame.close();
+                },
+                onError: (e) => {
+                  console.error('[client] Decoder error:', e);
                 },
               });
               await decoder.init(msg.width, msg.height);
@@ -105,9 +125,15 @@ function connect(attempt = 0) {
             // No WebCodecs — fallback Canvas2D + raw BGRA (if server sends uncompressed)
             renderer = new CanvasRenderer(canvas);
           }
+          console.log('[client] Decoder initialized, ready:', decoder?.isReady);
         }
 
         if (decoder?.isReady) {
+          console.log('[client] Decoding frame:', {
+            keyframe: msg.keyframe ?? false,
+            dataSize: msg.data.length,
+            decoderReady: decoder.isReady,
+          });
           decoder.decode(msg.data, msg.keyframe ?? false, msg.timestamp);
         }
         break;

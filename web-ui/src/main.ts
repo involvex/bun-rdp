@@ -183,6 +183,12 @@ function connect(attempt = 0) {
 
         if (!decoder) {
           setStatus('Init renderer…');
+          console.log('[web-ui] First frame received:', {
+            width: msg.width,
+            height: msg.height,
+            keyframe: msg.keyframe,
+            dataSize: msg.data.length,
+          });
           const webCodecsOk = await isWebCodecsSupported();
           const gpu = new WebGPURenderer(canvas);
           const gpuOk = await gpu.init(msg.width, msg.height);
@@ -192,22 +198,46 @@ function connect(attempt = 0) {
             decoder = new WebCodecsDecoder({
               canvas,
               onFrame: (frame) => {
+                console.log(
+                  '[web-ui] Frame decoded:',
+                  frame.displayWidth,
+                  'x',
+                  frame.displayHeight
+                );
                 (renderer as WebGPURenderer).renderFrame(frame);
                 frame.close();
+              },
+              onError: (e) => {
+                console.error('[web-ui] Decoder error:', e);
+                setStatus('Decoder error ❌');
               },
             });
             setStatus('WebGPU + WebCodecs ✅');
           } else if (webCodecsOk) {
             renderer = new CanvasRenderer(canvas);
-            decoder = new WebCodecsDecoder({ canvas });
+            decoder = new WebCodecsDecoder({
+              canvas,
+              onError: (e) => {
+                console.error('[web-ui] Decoder error:', e);
+                setStatus('Decoder error ❌');
+              },
+            });
             setStatus('Canvas + WebCodecs ✅');
           } else {
             renderer = new CanvasRenderer(canvas);
             setStatus('Canvas2D fallback ⚠️');
           }
-          if (decoder) await decoder.init(msg.width, msg.height);
+          if (decoder) {
+            await decoder.init(msg.width, msg.height);
+            console.log('[web-ui] Decoder initialized, ready:', decoder.isReady);
+          }
         }
 
+        console.log('[web-ui] Decoding frame:', {
+          keyframe: msg.keyframe,
+          dataSize: msg.data.length,
+          decoderReady: decoder?.isReady,
+        });
         decoder?.decode(msg.data, msg.keyframe, msg.timestamp);
         break;
       }

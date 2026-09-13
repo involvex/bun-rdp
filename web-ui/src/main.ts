@@ -81,6 +81,9 @@ const TOKEN = params.get('token') ?? '';
 const CONNECT_TIMEOUT_MS = 5_000;
 const RECONNECT_MAX_DELAY_MS = 8_000;
 
+// Dev mode detection
+const IS_DEV = import.meta.env?.DEV ?? false;
+
 let ws: WebSocket | null = null;
 let reconnectAttempt = 0;
 let pingTimer: ReturnType<typeof setInterval> | null = null;
@@ -109,10 +112,11 @@ function armConnectTimeout(socket: WebSocket) {
 }
 
 function scheduleReconnect() {
-  const delay = Math.min(1000 * 2 ** reconnectAttempt, RECONNECT_MAX_DELAY_MS);
-  reconnectAttempt++;
+  const delay = IS_DEV ? 1000 : Math.min(1000 * 2 ** reconnectAttempt, RECONNECT_MAX_DELAY_MS);
+
+  if (!IS_DEV) reconnectAttempt++;
   setStatus(`Disconnected ❌ — retrying in ${delay / 1000}s`);
-  setTimeout(() => connect(reconnectAttempt), delay);
+  setTimeout(() => connect(IS_DEV ? 0 : reconnectAttempt), delay);
 }
 
 function connect(attempt = 0) {
@@ -146,14 +150,23 @@ function connect(attempt = 0) {
     }, 2000);
   };
 
-  socket.onclose = () => {
+  socket.onclose = (e) => {
     clearTimers();
+    if (IS_DEV && e.code === 1006) {
+      // Abnormal closure during dev - expected when server restarts
+      setStatus('Disconnected (server restart?)');
+    } else {
+      setStatus(`Disconnected (code: ${e.code})`);
+    }
     decoder?.dispose();
     decoder = null;
     renderer = null;
     scheduleReconnect();
   };
-  socket.onerror = () => setStatus('Error ❌');
+  socket.onerror = () => {
+    if (!IS_DEV) setStatus('Error ❌');
+    // In dev, errors are expected during server restart
+  };
 
   socket.onmessage = async ({ data }) => {
     const msg = decodeMessage(new Uint8Array(data as ArrayBuffer));

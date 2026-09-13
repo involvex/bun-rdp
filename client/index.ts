@@ -7,6 +7,9 @@ import { WebGPURenderer } from './renderer/webgpu';
 const SERVER = process.env.SERVER ?? 'ws://127.0.0.1:9001';
 const TOKEN = process.env.TOKEN ?? '';
 
+// Dev mode detection
+const IS_DEV = import.meta.env?.DEV ?? process.env.NODE_ENV === 'development';
+
 // ── WebSocket (connect timeout + auto-reconnect) ───────────────────────────
 const CONNECT_TIMEOUT_MS = 5_000;
 const RECONNECT_MAX_DELAY_MS = 8_000;
@@ -37,10 +40,11 @@ function armConnectTimeout(socket: WebSocket) {
 }
 
 function scheduleReconnect() {
-  const delay = Math.min(1000 * 2 ** reconnectAttempt, RECONNECT_MAX_DELAY_MS);
-  reconnectAttempt++;
+  const delay = IS_DEV ? 1000 : Math.min(1000 * 2 ** reconnectAttempt, RECONNECT_MAX_DELAY_MS);
+
+  if (!IS_DEV) reconnectAttempt++;
   console.log(`[client] Reconnecting in ${delay / 1000}s…`);
-  setTimeout(() => connect(reconnectAttempt), delay);
+  setTimeout(() => connect(IS_DEV ? 0 : reconnectAttempt), delay);
 }
 
 function connect(attempt = 0) {
@@ -121,9 +125,14 @@ function connect(attempt = 0) {
     }
   };
 
-  socket.onclose = () => {
+  socket.onclose = (e) => {
     clearConnectTimeout();
-    console.log('[client] Disconnected');
+    if (IS_DEV && e.code === 1006) {
+      // Abnormal closure during dev - expected when server restarts
+      console.log('[client] Disconnected (server restart?)');
+    } else {
+      console.log('[client] Disconnected', e.code, e.reason);
+    }
     decoder?.dispose();
     decoder = null;
     renderer?.dispose?.();
@@ -131,7 +140,10 @@ function connect(attempt = 0) {
     scheduleReconnect();
   };
 
-  socket.onerror = (e) => console.error('[client] Error', e);
+  socket.onerror = (e) => {
+    if (!IS_DEV) console.error('[client] Error', e);
+    // In dev, errors are expected during server restart
+  };
 }
 
 connect();

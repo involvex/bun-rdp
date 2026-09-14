@@ -234,6 +234,7 @@ async function main() {
             width,
             height,
             keyframe: ef.keyframe,
+            rects: isFullFrame ? undefined : dirty?.dirtyRects,
             data: ef.data,
           });
           firstFrameSent = true;

@@ -53,8 +53,23 @@ async function startDev() {
       }
     }
 
-    // Wait for graceful shutdown
-    await Promise.all(children.map((c) => c.proc.exited));
+    // Wait for graceful shutdown with timeout
+    const shutdownTimeout = 5000;
+    try {
+      await Promise.race([
+        Promise.all(children.map((c) => c.proc.exited)),
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('shutdown timeout')), shutdownTimeout)
+        ),
+      ]);
+    } catch {
+      console.warn(`Shutdown timeout (${shutdownTimeout}ms) — forcing exit`);
+      for (const child of children) {
+        try {
+          process.kill(child.proc.pid, 'SIGKILL');
+        } catch {}
+      }
+    }
     console.log('✅ All processes stopped');
     process.exit(0);
   };

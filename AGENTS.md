@@ -7,15 +7,15 @@ how bun-rdp is structured, what conventions to follow, and where to add new feat
 
 ## Stack & Runtime
 
-| Layer | Technology |
-|---|---|
-| Runtime | **Bun** ≥ 1.1 (TypeScript native, no transpile step) |
+| Layer        | Technology                                                         |
+| ------------ | ------------------------------------------------------------------ |
+| Runtime      | **Bun** ≥ 1.1 (TypeScript native, no transpile step)               |
 | Windows APIs | **bun-win32** (D3D11, DXGI, MF, user32, gdi32, wtsapi32, mmdevice) |
-| Native FFI | **bun:ffi** (for libopus, wtsapi32, user32 extras) |
-| Transport | **Bun.serve() WebSocket** (native, no ws/socket.io) |
-| Build | `bun build --compile --target bun-windows-x64` |
-| Lint/Format | **Biome** (`bunx @biomejs/biome check .`) |
-| Type-check | `bunx tsc --noEmit` |
+| Native FFI   | **bun:ffi** (for libopus, wtsapi32, user32 extras)                 |
+| Transport    | **Bun.serve() WebSocket** (native, no ws/socket.io)                |
+| Build        | `bun build --compile --target bun-windows-x64`                     |
+| Lint/Format  | **Biome** (`bunx @biomejs/biome check .`)                          |
+| Type-check   | `bunx tsc --noEmit`                                                |
 
 ---
 
@@ -38,6 +38,7 @@ docs/                      — markdown documentation
 ## Coding Conventions
 
 ### TypeScript
+
 - `strict: true` — no `any` (use `unknown` + type guards)
 - Prefer `interface` over `type` for object shapes
 - Use `const` by default, `let` only when reassignment is needed
@@ -45,12 +46,14 @@ docs/                      — markdown documentation
 - Error handling: always catch in `try/catch`, never swallow silently
 
 ### Bun-specific
+
 - Use `Bun.serve()` for HTTP/WebSocket — never `node:http`
 - Use `Bun.file()` / `Bun.write()` for file I/O
 - Use `$` from `bun` for shell commands in scripts
 - `bun:ffi` for any Win32 API not covered by bun-win32
 
 ### Naming
+
 - Files: `kebab-case.ts`
 - Classes: `PascalCase`
 - Functions/variables: `camelCase`
@@ -58,8 +61,9 @@ docs/                      — markdown documentation
 - Private class members: `_prefixed`
 
 ### Comments
+
 - Every exported function/class needs a JSDoc comment
-- Complex algorithms get inline comments explaining *why*, not *what*
+- Complex algorithms get inline comments explaining _why_, not _what_
 - Win32 API calls get a reference URL comment
 
 ---
@@ -104,6 +108,7 @@ export class MyFeature {
 ## Adding a New Protocol Message
 
 1. Add the type constant to `packages/core-protocol/index.ts`:
+
    ```typescript
    export const MessageType = {
      // ...
@@ -112,6 +117,7 @@ export class MyFeature {
    ```
 
 2. Add the interface:
+
    ```typescript
    export interface MyMessage {
      type: typeof MessageType.MY_MSG;
@@ -130,12 +136,14 @@ export class MyFeature {
 ## Win32 API Patterns
 
 ### bun-win32 (high-level)
+
 ```typescript
 import { User32, Gdi32 } from 'bun-win32';
 const dc = User32.GetDC(null);
 ```
 
 ### bun:ffi (low-level, for APIs not in bun-win32)
+
 ```typescript
 import { dlopen, FFIType } from 'bun:ffi';
 const lib = dlopen('kernel32', {
@@ -145,10 +153,12 @@ const ticks = lib.symbols.GetTickCount64();
 ```
 
 ### Memory access
+
 ```typescript
 // Read raw memory (bun:ffi)
-const buf = (Bun as unknown as { FFI: { viewSource(ptr: bigint, len: number): ArrayBuffer } })
-  .FFI.viewSource(address, byteLength);
+const buf = (
+  Bun as unknown as { FFI: { viewSource(ptr: bigint, len: number): ArrayBuffer } }
+).FFI.viewSource(address, byteLength);
 ```
 
 ---
@@ -156,6 +166,7 @@ const buf = (Bun as unknown as { FFI: { viewSource(ptr: bigint, len: number): Ar
 ## Testing
 
 No test framework is set up yet (see backlog). For now:
+
 - Add a `__tests__/` directory in the package
 - Use `bun test` with `.test.ts` files
 - Prefer unit tests for pure functions (protocol encoding, CIDR parsing, etc.)
@@ -165,10 +176,14 @@ import { expect, test } from 'bun:test';
 import { mergeRects } from '../packages/screen-capture/dirty-rect';
 
 test('mergeRects merges overlapping rects', () => {
-  const result = mergeRects([
-    { x: 0, y: 0, w: 100, h: 100 },
-    { x: 50, y: 50, w: 100, h: 100 },
-  ], 1920, 1080);
+  const result = mergeRects(
+    [
+      { x: 0, y: 0, w: 100, h: 100 },
+      { x: 50, y: 50, w: 100, h: 100 },
+    ],
+    1920,
+    1080
+  );
   expect(result).toHaveLength(1);
   expect(result[0]).toEqual({ x: 0, y: 0, w: 150, h: 150 });
 });
@@ -178,17 +193,17 @@ test('mergeRects merges overlapping rects', () => {
 
 ## Key Files to Know
 
-| File | Purpose |
-|---|---|
-| `packages/core-protocol/index.ts` | All message types — start here |
-| `packages/transport/index.ts` | WebSocket server with security middleware |
-| `server/index.ts` | Main loop — capture → encode → broadcast |
-| `web-ui/src/main.ts` | Browser client — decode → render → input |
-| `packages/encoder/index.ts` | H.264 MF pipeline |
-| `packages/screen-capture/index.ts` | DXGI/GDI32 capture |
-| `packages/auth/index.ts` | Token issue/verify/refresh |
-| `ROADMAP.md` | What's done and what's next |
-| `docs/` | Full technical documentation |
+| File                               | Purpose                                   |
+| ---------------------------------- | ----------------------------------------- |
+| `packages/core-protocol/index.ts`  | All message types — start here            |
+| `packages/transport/index.ts`      | WebSocket server with security middleware |
+| `server/index.ts`                  | Main loop — capture → encode → broadcast  |
+| `web-ui/src/main.ts`               | Browser client — decode → render → input  |
+| `packages/encoder/index.ts`        | H.264 MF pipeline                         |
+| `packages/screen-capture/index.ts` | DXGI/GDI32 capture                        |
+| `packages/auth/index.ts`           | Token issue/verify/refresh                |
+| `ROADMAP.md`                       | What's done and what's next               |
+| `docs/`                            | Full technical documentation              |
 
 ---
 

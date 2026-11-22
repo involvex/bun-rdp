@@ -10,7 +10,7 @@
 [![Bun](https://img.shields.io/badge/runtime-Bun-black?logo=bun)](https://bun.sh)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2B-blue?logo=windows)](https://www.microsoft.com/windows)
 
-*Not RDP — your own protocol, your own stack.*
+_Not RDP — your own protocol, your own stack._
 
 </div>
 
@@ -18,26 +18,26 @@
 
 ## ✨ Features
 
-| Feature | Details |
-|---|---|
-| **Screen Capture** | DXGI Desktop Duplication (GPU) with GDI32 BitBlt fallback |
-| **Video Encoding** | H.264 via Windows Media Foundation (hardware accelerated) |
-| **Video Decoding** | WebCodecs `VideoDecoder` in the browser |
-| **Rendering** | WebGPU fullscreen quad (Canvas 2D fallback) |
-| **Transport** | Bun-native WebSocket — sub-millisecond overhead |
-| **Audio** | WASAPI loopback capture → Opus → WebAudio `AudioWorklet` |
-| **Input** | `user32.SendInput` — mouse, keyboard, scroll |
-| **Cursor** | Live cursor shape sync (bitmap + hotspot) |
-| **Clipboard** | Bidirectional sync (text, HTML) |
-| **TLS** | Auto self-signed ECDSA P-256 or custom cert |
-| **Auth** | HMAC-SHA256 tokens — session, refresh, one-time share links |
-| **Security** | IP allowlist (CIDR), rate limiter, audit log |
-| **Dirty Rects** | DXGI `GetFrameDirtyRects` — ~70–85% bandwidth saving on idle |
-| **Adaptive Bitrate** | AIMD controller, p95-RTT based |
-| **Packaging** | `bun build --compile` → single `.exe`, NSIS installer |
-| **Auto-update** | GitHub Releases API, atomic binary replace |
-| **System Tray** | `Shell_NotifyIcon` with context menu + balloon notifications |
-| **Session API** | WTSAPI32 — enumerate, query, disconnect, logoff sessions |
+| Feature              | Details                                                      |
+| -------------------- | ------------------------------------------------------------ |
+| **Screen Capture**   | DXGI Desktop Duplication (GPU) with GDI32 BitBlt fallback    |
+| **Video Encoding**   | H.264 via Windows Media Foundation (hardware accelerated)    |
+| **Video Decoding**   | WebCodecs `VideoDecoder` in the browser                      |
+| **Rendering**        | WebGPU fullscreen quad (Canvas 2D fallback)                  |
+| **Transport**        | Bun-native WebSocket — sub-millisecond overhead              |
+| **Audio**            | WASAPI loopback capture → Opus → WebAudio `AudioWorklet`     |
+| **Input**            | `user32.SendInput` — mouse, keyboard, scroll                 |
+| **Cursor**           | Live cursor shape sync (bitmap + hotspot)                    |
+| **Clipboard**        | Bidirectional sync (text, HTML)                              |
+| **TLS**              | Auto self-signed ECDSA P-256 or custom cert                  |
+| **Auth**             | HMAC-SHA256 tokens — session, refresh, one-time share links  |
+| **Security**         | IP allowlist (CIDR), rate limiter, audit log                 |
+| **Dirty Rects**      | DXGI `GetFrameDirtyRects` — ~70–85% bandwidth saving on idle |
+| **Adaptive Bitrate** | AIMD controller, p95-RTT based                               |
+| **Packaging**        | `bun build --compile` → single `.exe`, NSIS installer        |
+| **Auto-update**      | GitHub Releases API, atomic binary replace                   |
+| **System Tray**      | `Shell_NotifyIcon` with context menu + balloon notifications |
+| **Session API**      | WTSAPI32 — enumerate, query, disconnect, logoff sessions     |
 
 ---
 
@@ -194,23 +194,23 @@ bun run installer
 
 All settings via environment variables (`.env` file or system env).
 
-| Variable | Default | Description |
-|---|---|---|
-| `PORT` | `9001` | WebSocket port |
-| `FPS` | `30` | Target capture FPS |
-| `BITRATE` | `2000000` | Initial H.264 bitrate (bits/s) |
-| `AUDIO` | `true` | Enable WASAPI loopback audio |
-| `BUN_RDP_TLS` | `auto` | `auto` / `custom` / `off` |
-| `BUN_RDP_CERT` | — | Path to PEM cert (TLS=custom) |
-| `BUN_RDP_KEY` | — | Path to PEM key (TLS=custom) |
-| `BUN_RDP_SECRET` | *ephemeral* | HMAC signing secret (set in production!) |
-| `BUN_RDP_ALLOW_IPS` | `*` | Comma-separated IPs/CIDRs |
-| `BUN_RDP_RATE_MAX_AUTH` | `5` | Max failed auth per window |
-| `BUN_RDP_RATE_BAN_MS` | `300000` | Ban duration (ms) |
-| `BUN_RDP_AUTO_UPDATE` | `true` | Check GitHub Releases on startup |
-| `BUN_RDP_PRINT_TOKEN` | — | Print one-time share link on startup |
-| `BUN_RDP_HEADLESS` | `false` | No tray icon (service mode) |
-| `LOG_LEVEL` | `info` | `debug` / `info` / `warn` / `error` |
+| Variable                | Default     | Description                              |
+| ----------------------- | ----------- | ---------------------------------------- |
+| `PORT`                  | `9001`      | WebSocket port                           |
+| `FPS`                   | `30`        | Target capture FPS                       |
+| `BITRATE`               | `2000000`   | Initial H.264 bitrate (bits/s)           |
+| `AUDIO`                 | `true`      | Enable WASAPI loopback audio             |
+| `BUN_RDP_TLS`           | `auto`      | `auto` / `custom` / `off`                |
+| `BUN_RDP_CERT`          | —           | Path to PEM cert (TLS=custom)            |
+| `BUN_RDP_KEY`           | —           | Path to PEM key (TLS=custom)             |
+| `BUN_RDP_SECRET`        | _ephemeral_ | HMAC signing secret (set in production!) |
+| `BUN_RDP_ALLOW_IPS`     | `*`         | Comma-separated IPs/CIDRs                |
+| `BUN_RDP_RATE_MAX_AUTH` | `5`         | Max failed auth per window               |
+| `BUN_RDP_RATE_BAN_MS`   | `300000`    | Ban duration (ms)                        |
+| `BUN_RDP_AUTO_UPDATE`   | `true`      | Check GitHub Releases on startup         |
+| `BUN_RDP_PRINT_TOKEN`   | —           | Print one-time share link on startup     |
+| `BUN_RDP_HEADLESS`      | `false`     | No tray icon (service mode)              |
+| `LOG_LEVEL`             | `info`      | `debug` / `info` / `warn` / `error`      |
 
 See [`.env.example`](.env.example) for all options.
 
@@ -221,6 +221,7 @@ See [`.env.example`](.env.example) for all options.
 See [`docs/security.md`](docs/security.md) for full details.
 
 **Quick summary:**
+
 - All connections over **TLS** (auto self-signed or Let's Encrypt cert)
 - **HMAC-SHA256** signed tokens — session (1h), refresh (24h), one-time share links
 - **IP allowlist** with full IPv4/IPv6 CIDR support
@@ -235,16 +236,16 @@ See [`docs/protocol.md`](docs/protocol.md) for the full binary protocol spec.
 
 **Message types:**
 
-| ID | Name | Direction | Description |
-|---|---|---|---|
-| `0x01` | `FRAME` | S→C | H.264 Annex-B video frame |
-| `0x02` | `INPUT` | C→S | Mouse / keyboard / wheel event |
-| `0x03` | `CURSOR` | S→C | Cursor shape + hotspot |
-| `0x04` | `CLIPBOARD` | Both | Clipboard sync (text, HTML) |
-| `0x05` | `PING` | Both | RTT keepalive |
-| `0x06` | `AUTH` | Both | Authentication handshake |
-| `0x07` | `AUDIO` | S→C | Opus audio packet |
-| `0x08` | `STATS` | S→C | FPS / bitrate / RTT stats |
+| ID     | Name        | Direction | Description                    |
+| ------ | ----------- | --------- | ------------------------------ |
+| `0x01` | `FRAME`     | S→C       | H.264 Annex-B video frame      |
+| `0x02` | `INPUT`     | C→S       | Mouse / keyboard / wheel event |
+| `0x03` | `CURSOR`    | S→C       | Cursor shape + hotspot         |
+| `0x04` | `CLIPBOARD` | Both      | Clipboard sync (text, HTML)    |
+| `0x05` | `PING`      | Both      | RTT keepalive                  |
+| `0x06` | `AUTH`      | Both      | Authentication handshake       |
+| `0x07` | `AUDIO`     | S→C       | Opus audio packet              |
+| `0x08` | `STATS`     | S→C       | FPS / bitrate / RTT stats      |
 
 ---
 

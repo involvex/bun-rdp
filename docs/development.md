@@ -108,6 +108,7 @@ Tests live in `__tests__/` directories next to their source files.
 ## CI
 
 Every push to `main` or `dev` runs:
+
 1. `bunx tsc --noEmit` on `windows-latest` (type-check)
 2. `bunx @biomejs/biome check .` on `ubuntu-latest` (lint)
 
@@ -128,6 +129,7 @@ git push && git push --tags
 ## Project conventions
 
 See [AGENTS.md](../AGENTS.md) for:
+
 - Naming conventions
 - Commit message format
 - Win32 API patterns

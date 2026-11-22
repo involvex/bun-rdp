@@ -3,6 +3,7 @@
 ## Overview
 
 bun-rdp is a monorepo with a clear separation between:
+
 - **Server** — Windows-only, runs on the machine being controlled
 - **Client** — browser-based, runs on the controlling machine
 
@@ -31,12 +32,13 @@ DXGI AcquireNextFrame
 
 ### Capture backends
 
-| Backend | API | When |
-|---|---|---|
-| Primary | `IDXGIOutputDuplication` (DXGI 1.2) | Windows 8+, GPU available |
-| Fallback | `BitBlt` (GDI32) | VM, RDP-in-RDP, no GPU |
+| Backend  | API                                 | When                      |
+| -------- | ----------------------------------- | ------------------------- |
+| Primary  | `IDXGIOutputDuplication` (DXGI 1.2) | Windows 8+, GPU available |
+| Fallback | `BitBlt` (GDI32)                    | VM, RDP-in-RDP, no GPU    |
 
 DXGI provides:
+
 - GPU-side zero-copy capture (no readback until `Map()`)
 - Dirty rectangles via `GetFrameDirtyRects`
 - Move rectangles via `GetFrameMoveRects` (scroll, drag optimisation)
@@ -53,6 +55,7 @@ DXGI provides:
 ### H.264 encoder
 
 Uses Windows Media Foundation `IMFSinkWriter`:
+
 1. `MFCreateSinkWriterFromMediaSink` with MPEG-4 byte stream
 2. Input type: `MFVideoFormat_NV12`
 3. Output type: `MFVideoFormat_H264`, hardware transforms enabled

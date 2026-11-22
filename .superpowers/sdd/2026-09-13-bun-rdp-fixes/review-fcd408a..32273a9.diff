@@ -1,0 +1,105 @@
+# Review package: fcd408a..32273a9
+
+## Commits
+32273a9 feat(dev): add custom process manager for Ctrl+C handling
+
+## Files changed
+ package.json          |  4 +--
+ scripts/dev-server.ts | 73 +++++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 75 insertions(+), 2 deletions(-)
+
+## Diff
+diff --git a/package.json b/package.json
+index 66f234b..da400dd 100644
+--- a/package.json
++++ b/package.json
+@@ -11,8 +11,8 @@
+     "server:prod": "BUN_RDP_PRINT_TOKEN=1 bun run server/index.ts",
+     "client": "bun run client/index.ts",
+     "web-ui": "bun run --cwd web-ui vite",
+-    "dev": "BUN_RDP_TLS=off BUN_RDP_NO_AUTH=true bun run --parallel web-ui server",
+-    "dev:client": "BUN_RDP_TLS=off BUN_RDP_NO_AUTH=true bun run --parallel web-ui server client",
++    "dev": "BUN_RDP_TLS=off BUN_RDP_NO_AUTH=true bun run scripts/dev-server.ts",
++    "dev:client": "BUN_RDP_TLS=off BUN_RDP_NO_AUTH=true bun run scripts/dev-server.ts --with-client",
+     "build": "bun run scripts/build.ts",
+     "build:server": "bun run scripts/build.ts --server",
+     "build:webui": "bun run scripts/build.ts --webui",
+diff --git a/scripts/dev-server.ts b/scripts/dev-server.ts
+new file mode 100644
+index 0000000..2f8f3ef
+--- /dev/null
++++ b/scripts/dev-server.ts
+@@ -0,0 +1,73 @@
++interface ChildProcess {
++  proc: Bun.Subprocess;
++  name: string;
++}
++
++const children: ChildProcess[] = [];
++let shuttingDown = false;
++
++async function startDev() {
++  console.log('🚀 Starting bun-rdp dev server…');
++
++  const withClient = process.argv.includes('--with-client');
++
++  // Start web-ui (Vite)
++  const webui = Bun.spawn({
++    cmd: ['bun', 'run', '--cwd', 'web-ui', 'vite'],
++    stdout: 'inherit',
++    stderr: 'inherit',
++  });
++  children.push({ proc: webui, name: 'web-ui' });
++
++  // Start server
++  const server = Bun.spawn({
++    cmd: ['bun', 'run', 'server/index.ts'],
++    stdout: 'inherit',
++    stderr: 'inherit',
++  });
++  children.push({ proc: server, name: 'server' });
++
++  --with-client flag is provided
++  if (withClient) {
++    const client = Bun.spawn({
++      cmd: ['bun', 'run', 'client/index.ts'],
++      stdout: 'inherit',
++      stderr: 'inherit',
++    });
++    children.push({ proc: client, name: 'client' });
++  }
++
++  // Handle shutdown
++  const shutdown = async (signal: string) => {
++    if (shuttingDown) return;
++    shuttingDown = true;
++
++    console.log(`\n${signal} received, shutting down…`);
++    for (const child of children) {
++      console.log(`Stopping ${child.name}…`);
++      try {
++        // Send SIGTERM equivalent
++        process.kill(child.proc.pid, 'SIGTERM');
++      } catch {
++        // Process may have already exited
++      }
++    }
++
++    // Wait for graceful shutdown
++    await Promise.all(children.map((c) => c.proc.exited));
++    console.log('✅ All processes stopped');
++    process.exit(0);
++  };
++
++  process.on('SIGINT', () => shutdown('SIGINT'));
++  process.on('SIGTERM', () => shutdown('SIGTERM'));
++
++  // Wait for any child to exit (error case)
++  try {
++    await Promise.race(children.map((c) => c.proc.exited));
++  } catch {
++    await shutdown('CHILD_EXIT');
++  }
++}
++
++startDev().catch(console.error);

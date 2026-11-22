@@ -4,16 +4,16 @@ Real bindings to **WTSAPI32.DLL** via `bun:ffi`.
 
 ## Functions
 
-| Function | Description |
-|---|---|
-| `enumerateSessions()` | All sessions on the local machine |
-| `querySessionString(id, class)` | Any WTS_INFO_CLASS string |
-| `isRemoteSession()` | Detect RDP session via SM_REMOTESESSION |
-| `getClientDisplay(id)` | Resolution + colour depth |
-| `sendSessionMessage(id, title, msg)` | Pop-up in a session |
-| `disconnectSession(id)` | Disconnect (stays logged in) |
-| `logoffSession(id)` | Full log-off |
-| `getSessionUsername/Domain/WinStationName/ClientName(id)` | Convenience wrappers |
+| Function                                                  | Description                             |
+| --------------------------------------------------------- | --------------------------------------- |
+| `enumerateSessions()`                                     | All sessions on the local machine       |
+| `querySessionString(id, class)`                           | Any WTS_INFO_CLASS string               |
+| `isRemoteSession()`                                       | Detect RDP session via SM_REMOTESESSION |
+| `getClientDisplay(id)`                                    | Resolution + colour depth               |
+| `sendSessionMessage(id, title, msg)`                      | Pop-up in a session                     |
+| `disconnectSession(id)`                                   | Disconnect (stays logged in)            |
+| `logoffSession(id)`                                       | Full log-off                            |
+| `getSessionUsername/Domain/WinStationName/ClientName(id)` | Convenience wrappers                    |
 
 ## Memory layout: WTS_SESSION_INFOW (x64)
 

@@ -4,6 +4,7 @@
 
 bun-rdp gives full control of a Windows desktop to anyone with a valid token.
 The security model assumes:
+
 - The server runs on a trusted network (LAN) or behind a firewall
 - TLS protects traffic in transit
 - Tokens protect against unauthorized access
@@ -19,13 +20,14 @@ or side-channel attacks on the host.
 
 Three modes via `BUN_RDP_TLS`:
 
-| Mode | Description | Use case |
-|---|---|---|
-| `auto` | Self-signed ECDSA P-256, auto-generated on first run, cached in `.rdp-data/` | Dev / LAN |
-| `custom` | Your own cert (`BUN_RDP_CERT` + `BUN_RDP_KEY`) | Production / Let's Encrypt |
-| `off` | Plain `ws://` | Behind TLS-terminating reverse proxy |
+| Mode     | Description                                                                  | Use case                             |
+| -------- | ---------------------------------------------------------------------------- | ------------------------------------ |
+| `auto`   | Self-signed ECDSA P-256, auto-generated on first run, cached in `.rdp-data/` | Dev / LAN                            |
+| `custom` | Your own cert (`BUN_RDP_CERT` + `BUN_RDP_KEY`)                               | Production / Let's Encrypt           |
+| `off`    | Plain `ws://`                                                                | Behind TLS-terminating reverse proxy |
 
 **Self-signed cert limitations:**
+
 - Browsers will show a security warning
 - Chrome: navigate to `chrome://flags/#allow-insecure-localhost` or add cert to OS trust store
 - For production: use Let's Encrypt via `certbot` and set `BUN_RDP_TLS=custom`
@@ -48,14 +50,15 @@ Default: `*` (allow all) — **change this in production**.
 
 Sliding window per IP address:
 
-| Setting | Default | Description |
-|---|---|---|
-| `BUN_RDP_RATE_WINDOW_MS` | `60000` | Window duration (1 min) |
-| `BUN_RDP_RATE_MAX_CONN` | `10` | Max WebSocket connections per window |
-| `BUN_RDP_RATE_MAX_AUTH` | `5` | Max failed auth attempts per window |
-| `BUN_RDP_RATE_BAN_MS` | `300000` | Ban duration after threshold (5 min) |
+| Setting                  | Default  | Description                          |
+| ------------------------ | -------- | ------------------------------------ |
+| `BUN_RDP_RATE_WINDOW_MS` | `60000`  | Window duration (1 min)              |
+| `BUN_RDP_RATE_MAX_CONN`  | `10`     | Max WebSocket connections per window |
+| `BUN_RDP_RATE_MAX_AUTH`  | `5`      | Max failed auth attempts per window  |
+| `BUN_RDP_RATE_BAN_MS`    | `300000` | Ban duration after threshold (5 min) |
 
 Responses:
+
 - Connection flood → `429 Too Many Requests`
 - Auth-fail flood → connection closed, IP banned for `BAN_MS`
 
@@ -77,15 +80,16 @@ bun run server/index.ts --gen-secret
 
 #### Token types
 
-| Type | TTL | Use case |
-|---|---|---|
-| `session` | 1h | Standard connection token |
+| Type      | TTL | Use case                                          |
+| --------- | --- | ------------------------------------------------- |
+| `session` | 1h  | Standard connection token                         |
 | `refresh` | 24h | Used to obtain new session tokens without re-auth |
-| `onetime` | 1h | Single-use share link (`BUN_RDP_PRINT_TOKEN=1`) |
+| `onetime` | 1h  | Single-use share link (`BUN_RDP_PRINT_TOKEN=1`)   |
 
 One-time tokens are invalidated in-memory on first use. They auto-expire if unused.
 
 #### Token format (base64url-decoded)
+
 ```
 type:sessionId:expiry_ms:hmac_hex
 ```

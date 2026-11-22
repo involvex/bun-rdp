@@ -1,0 +1,124 @@
+# Review package: 32273a9..f329c09
+
+## Commits
+f329c09 fix(client,web-ui): reduce reconnection noise in development mode
+
+## Files changed
+ client/index.ts    | 24 ++++++++++++++++++------
+ web-ui/src/main.ts | 23 ++++++++++++++++++-----
+ 2 files changed, 36 insertions(+), 11 deletions(-)
+
+## Diff
+diff --git a/client/index.ts b/client/index.ts
+index 00aa0cd..b3efd14 100644
+--- a/client/index.ts
++++ b/client/index.ts
+@@ -7,6 +7,9 @@ import { WebGPURenderer } from './renderer/webgpu'.
+ const SERVER = process.env.SERVER ?? 'ws://127.0.0.1:9001'.
+ const TOKEN = process.env.TOKEN ?? ''.
+ 
++// Dev mode detection
++const IS_DEV = import.meta.env?.DEV ?? process.env.NODE_ENV === 'development'.
++
+ // ── WebSocket (connect timeout + auto-reconnect) ───────────────────────────
+ const CONNECT_TIMEOUT_MS = 5_000.
+ const RECONNECT_MAX_DELAY_MS = 8_000.
+@@ -37,10 +40,11 @@ function armConnectTimeout(socket: WebSocket) {
+ }.
+ 
+ function scheduleReconnect() {
+-  const delay = Math.min(1000 * 2 ** reconnectAttempt, RECONNECT_MAX_DELAY_MS).
+-  reconnectAttempt++.
++  const delay = IS_DEV ? 1000 : Math.min(1000 * 2 ** reconnectAttempt, RECONNECT_MAX_DELAY_MS).
++
++  if (!IS_DEV) reconnectAttempt++.
+   console.log(`[client] Reconnecting in ${delay / 1000}s…`).
+-  setTimeout(() => connect(reconnectAttempt), delay).
++  setTimeout(() => connect(IS_DEV ? 0 : reconnectAttempt), delay).
+ }.
+ 
+ function connect(attempt = 0) {
+@@ -121,9 +125,14 @@ function connect(attempt = 0) {
+     }.
+   }.
+ 
+-  socket.onclose = () => {
++  socket.onclose = (e) => {
+     clearConnectTimeout().
+-    console.log('[client] Disconnected').
++    if (IS_DEV && e.code === 1006) {
++      // Abnormal closure during dev - expected when server restarts
++      console.log('[client] Disconnected (server restart?)').
++    } else {
++      console.log('[client] Disconnected', e.code, e.reason).
++    }
+     decoder?.dispose().
+     decoder = null.
+     renderer?.dispose?.().
+@@ -131,7 +140,10 @@ function connect(attempt = 0) {
+     scheduleReconnect().
+   }.
+ 
+-  socket.onerror = (e) => console.error('[client] Error', e).
++  socket.onerror = (e) => {
++    if (!IS_DEV) console.error('[client] Error', e).
++    // In dev, errors are expected during server restart
++  }.
+ }.
+ 
+ connect().
+diff --git a/web-ui/src/main.ts b/web-ui/src/main.ts
+index 56f426c..5bd847f 100644
+--- a/web-ui/src/main.ts
++++ b/web-ui/src/main.ts
+@@ -81,6 +81,9 @@ const TOKEN = params.get('token') ?? ''.
+ const CONNECT_TIMEOUT_MS = 5_000.
+ const RECONNECT_MAX_DELAY_MS = 8_000.
+ 
++// Dev mode detection
++const IS_DEV = import.meta.env?.DEV ?? false.
++
+ let ws: WebSocket | null = null.
+ let reconnectAttempt = 0.
+ let pingTimer: ReturnType<typeof setInterval> | null = null.
+@@ -109,10 +112,11 @@ function armConnectTimeout(socket: WebSocket) {
+ }.
+ 
+ function scheduleReconnect() {
+-  const delay = Math.min(1000 * 2 ** reconnectAttempt, RECONNECT_MAX_DELAY_MS).
+-  reconnectAttempt++.
++  const delay = IS_DEV ? 1000 : Math.min(1000 * 2 ** reconnectAttempt, RECONNECT_MAX_DELAY_MS).
++
++  if (!IS_DEV) reconnectAttempt++.
+   setStatus(`Disconnected ❌ — retrying in ${delay / 1000}s`).
+-  setTimeout(() => connect(reconnectAttempt), delay).
++  setTimeout(() => connect(IS_DEV ? 0 : reconnectAttempt), delay).
+ }.
+ 
+ function connect(attempt = 0) {
+@@ -146,14 +150,23 @@ function connect(attempt = 0) {
+     }, 2000).
+   }.
+ 
+-  socket.onclose = () => {
++  socket.onclose = (e) => {
+     clearTimers().
++    if (IS_DEV && e.code === 1006) {
++      // Abnormal closure during dev - expected when server restarts
++      setStatus('Disconnected (server restart?)').
++    } else {
++      setStatus(`Disconnected (code: ${e.code})`).
++    }
+     decoder?.dispose().
+     decoder = null.
+     renderer = null.
+     scheduleReconnect().
+   }.
+-  socket.onerror = () => setStatus('Error ❌').
++  socket.onerror = () => {
++    if (!IS_DEV) setStatus('Error ❌').
++    // In dev, errors are expected during server restart
++  }.
+ 
+   socket.onmessage = async ({ data }) => {
+     const msg = decodeMessage(new Uint8Array(data as ArrayBuffer)).

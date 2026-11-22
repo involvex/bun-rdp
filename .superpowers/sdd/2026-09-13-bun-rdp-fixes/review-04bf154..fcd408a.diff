@@ -1,0 +1,312 @@
+# Review package: 04bf154..fcd408a
+
+## Commits
+fcd408a fix(encoder): address review findings - add forceFlush, fix server loop, extract writer creation
+
+## Files changed
+ packages/encoder/index.ts | 94 +++++++++++++++++++++++------------------------
+ server/index.ts           | 22 ++++++++++-
+ 2 files changed, 67 insertions(+), 49 deletions(-)
+
+## Diff
+diff --git a/packages/encoder/index.ts b/packages/encoder/index.ts
+index 2ffa641..91ff32a 100644
+--- a/packages/encoder/index.ts
++++ b/packages/encoder/index.ts
+@@ -140,31 +140,40 @@ export class H264Encoder {
+ 
+   constructor(cfg: EncoderConfig) {
+     this.width = cfg.width;
+     this.height = cfg.height;
+     this.fps = cfg.fps ?? 30;
+     this.bitrate = cfg.bitrate ?? 2_000_000;
+     this.keyframeInterval = cfg.keyframeInterval ?? this.fps * 2;
+     this.hwAccel = cfg.hwAccel ?? true;
+     // MF timestamps are in 100-nanosecond units
+     this.frameDuration100ns = BigInt(Math.round(10_000_000 / this.fps));
++    this.firstFrameFlushed = false;
+   }
+ 
+   // ── Init ──────────────────────────────────────────────────────────────────
+ 
+   async init(): Promise<void> {
+     mfplat.MFStartup(mfplat.MF_VERSION);
++    this.firstFrameFlushed = false;
++    this._createWriter();
++  }
+ 
+-    // ── Sink writer attributes ────────────────────────────────────────────
+-    const writerAttrs = mfplat.MFCreateAttributes(2);
+-    writerAttrs.SetUINT32(MF_READWRITE_ENABLE_HARDWARE_TRANSFORMS, this.hwAccel ? 1 : 0);
+-    writerAttrs.SetUINT32(MF_SINK_WRITER_DISABLE_THROTTLING, 1);
++  /** Create SinkWriter with the current byteStream (or create new one) */
++  private _createWriter(): void {
++    if (!this.byteStream) {
++      this.byteStream = mfplat.MFCreateTempFile(
++        mfplat.MF_ACCESSMODE_READWRITE,
++        mfplat.MF_OPENMODE_DELETE_IF_EXIST,
++        mfplat.MF_FILEFLAGS_NONE
++      );
++    }
+ 
+     // ── Output media type: H.264 ──────────────────────────────────────────
+     const outType = mfplat.MFCreateMediaType();
+     outType.SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video);
+     outType.SetGUID(MF_MT_SUBTYPE, MFVideoFormat_H264);
+     outType.SetUINT32(MF_MT_AVG_BITRATE, this.bitrate);
+     outType.SetUINT32(MF_MT_INTERLACE_MODE, 2); // MFVideoInterlace_Progressive
+     outType.SetUINT64(MF_MT_FRAME_SIZE, (BigInt(this.width) << 32n) | BigInt(this.height));
+     outType.SetUINT64(MF_MT_FRAME_RATE, (BigInt(this.fps) << 32n) | 1n);
+     outType.SetUINT64(MF_MT_PIXEL_ASPECT_RATIO, (1n << 32n) | 1n).
+@@ -172,77 +181,58 @@ export class H264Encoder {
+     // ── Input media type: NV12 ────────────────────────────────────────────
+     const inType = mfplat.MFCreateMediaType();
+     inType.SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video).
+     inType.SetGUID(MF_MT_SUBTYPE, MFVideoFormat_NV12).
+     inType.SetUINT32(MF_MT_INTERLACE_MODE, 2).
+     inType.SetUINT64(MF_MT_FRAME_SIZE, (BigInt(this.width) << 32n) | BigInt(this.height)).
+     inType.SetUINT64(MF_MT_FRAME_RATE, (BigInt(this.fps) << 32n) | 1n).
+     inType.SetUINT64(MF_MT_PIXEL_ASPECT_RATIO, (1n << 32n) | 1n).
+     inType.SetUINT32(MF_MT_ALL_SAMPLES_INDEPENDENT, 1).
+ 
++    // ── Sink writer attributes ────────────────────────────────────────────
++    const writerAttrs = mfplat.MFCreateAttributes(2).
++    writerAttrs.SetUINT32(MF_READWRITE_ENABLE_HARDWARE_TRANSFORMS, this.hwAccel ? 1 : 0).
++    writerAttrs.SetUINT32(MF_SINK_WRITER_DISABLE_THROTTLING, 1).
++
++    // Release old writer if exists
++    if (this.writer) {
++      try {
++        const oldWriter = this.writer as ReturnType<
++          typeof mfreadwrite.MFCreateSinkWriterFromMediaSink
++        >;
++        oldWriter.Finalize();
++      } catch {
++        // Ignore finalize errors on old writer
++      }
++      this.writer = null;
++    }
++
+     // ── Create SinkWriter (in-memory byte stream) ─────────────────────────
+-    const byteStream = mfplat.MFCreateTempFile(
+-      mfplat.MF_ACCESSMODE_READWRITE,
+-      mfplat.MF_OPENMODE_DELETE_IF_EXIST,
+-      mfplat.MF_FILEFLAGS_NONE
+-    ).
+-    this.byteStream = byteStream.
+     this.writer = mfreadwrite.MFCreateSinkWriterFromMediaSink(
+-      // Use a fragmented-MP4 or raw H.264 byte stream sink
+-      mfreadwrite.MFCreateMPEG4MediaSink(byteStream, outType, null),
++      mfreadwrite.MFCreateMPEG4MediaSink(this.byteStream, outType, null),
+       writerAttrs
+     ).
+ 
+     const w = this.writer as ReturnType<typeof mfreadwrite.MFCreateSinkWriterFromMediaSink>.
+     this.streamIndex = w.AddStream(outType).
+     w.SetInputMediaType(this.streamIndex, inType, null).
+     w.BeginWriting().
+ 
+     console.log(
+       `[encoder] H.264 ready — ${this.width}x${this.height} @ ${this.fps}fps` +
+         ` ${this.bitrate / 1000}kbps ${this.hwAccel ? '(hw)' : '(sw)'}`
+     ).
+   }.
+ 
+   /** Re-create the SinkWriter after Finalize() to continue encoding */
+   private _recreateWriter(): void {
+-    if (!this.byteStream) return.
+-    const outType = mfplat.MFCreateMediaType().
+-    outType.SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video).
+-    outType.SetGUID(MF_MT_SUBTYPE, MFVideoFormat_H264).
+-    outType.SetUINT32(MF_MT_AVG_BITRATE, this.bitrate).
+-    outType.SetUINT32(MF_MT_INTERLACE_MODE, 2).
+-    outType.SetUINT64(MF_MT_FRAME_SIZE, (BigInt(this.width) << 32n) | BigInt(this.height)).
+-    outType.SetUINT64(MF_MT_FRAME_RATE, (BigInt(this.fps) << 32n) | 1n).
+-    outType.SetUINT64(MF_MT_PIXEL_ASPECT_RATIO, (1n << 32n) | 1n).
+-
+-    const inType = mfplat.MFCreateMediaType().
+-    inType.SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video).
+-    inType.SetGUID(MF_MT_SUBTYPE, MFVideoFormat_NV12).
+-    inType.SetUINT32(MF_MT_INTERLACE_MODE, 2).
+-    inType.SetUINT64(MF_MT_FRAME_SIZE, (BigInt(this.width) << 32n) | BigInt(this.height)).
+-    inType.SetUINT64(MF_MT_FRAME_RATE, (BigInt(this.fps) << 32n) | 1n).
+-    inType.SetUINT64(MF_MT_PIXEL_ASPECT_RATIO, (1n << 32n) | 1n).
+-    inType.SetUINT32(MF_MT_ALL_SAMPLES_INDEPENDENT, 1).
+-
+-    const writerAttrs = mfplat.MFCreateAttributes(2).
+-    writerAttrs.SetUINT32(MF_READWRITE_ENABLE_HARDWARE_TRANSFORMS, this.hwAccel ? 1 : 0).
+-    writerAttrs.SetUINT32(MF_SINK_WRITER_DISABLE_THROTTLING, 1).
+-
+-    this.writer = mfreadwrite.MFCreateSinkWriterFromMediaSink(
+-      mfreadwrite.MFCreateMPEG4MediaSink(this.byteStream, outType, null),
+-      writerAttrs
+-    ).
+-    const w = this.writer as ReturnType<typeof mfreadwrite.MFCreateSinkWriterFromMediaSink>.
+-    this.streamIndex = w.AddStream(outType).
+-    w.SetInputMediaType(this.streamIndex, inType, null).
+-    w.BeginWriting().
++    this._createWriter().
+   }.
+ 
+   // ── Encode one frame ─────────────────────────────────────────────────────
+ 
+   /**
+    * Encode a raw BGRA frame.
+    * Returns Annex-B bytes or null if the encoder hasn't produced output yet
+    * (MF may buffer a few frames before emitting the first NAL units).
+    */.
+   encodeFrame(bgraData: Uint8Array): EncodedFrame | null {
+@@ -278,22 +268,22 @@ export class H264Encoder {
+     if (!this.firstFrameFlushed && this.frameIndex === 0) {
+       try {
+         w.Finalize().
+         // Drain any buffered output after finalize
+         const flushedBuf = this._drainOutput().
+         if (flushedBuf) {
+           encodedBuf = flushedBuf.
+         }
+         // Re-create writer for subsequent frames
+         this._recreateWriter().
+-      } catch {
+-        // Ignore finalize errors
++      } catch (e) {
++        console.error('[encoder] First-frame flush error:', e instanceof Error ? e.message : e).
+       }
+       this.firstFrameFlushed = true.
+     }.
+ 
+     // Advance counters
+     this.pts += this.frameDuration100ns.
+     this.frameIndex++.
+ 
+     if (!encodedBuf) return null.
+ 
+@@ -326,43 +316,51 @@ export class H264Encoder {
+ 
+       // Merge into single Annex-B buffer
+       const total = parts.reduce((s, p) => s + p.byteLength, 0).
+       const out = new Uint8Array(total).
+       let off = 0.
+       for (const p of parts) {
+         out.set(p, off).
+         off += p.byteLength.
+       }
+       return out.
+-    } catch {
++    } catch (e) {
++      console.error('[encoder] _drainOutput error:', e instanceof Error ? e.message : e).
+       return null.
+     }.
+   }.
+ 
+   /** Flush remaining frames and return any buffered output */
+   flush(): EncodedFrame[] {
+     if (!this.writer) return [].
+     const w = this.writer as ReturnType<typeof mfreadwrite.MFCreateSinkWriterFromMediaSink>.
+     const results: EncodedFrame[] = [].
+     try {
+       w.Finalize().
+       let buf: Uint8Array | null.
+       while ((buf = this._drainOutput()) !== null) {
+         results.push({
+           data: buf,
+           keyframe: false,
+           timestamp: Date.now(),
+           duration: 0,
+         }).
+       }
+-    } catch {
+-      /* ignore finalize errors */
++    } catch (e) {
++      console.error('[encoder] flush error:', e instanceof Error ? e.message : e).
+     }.
+     return results.
+   }.
+ 
++  /** Force flush encoder and return all buffered frames (public API for server) */
++  forceFlush(): EncodedFrame[] {
++    return this.flush().
++  }.
++
+   dispose() {
+     this.flush().
+     this.writer = null.
++    this.byteStream = null.
++    this.firstFrameFlushed = false.
+     mfplat.MFShutdown?.().
+   }.
+ }
+diff --git a/server/index.ts b/server/index.ts
+index 60fa91a..d292a74 100644
+--- a/server/index.ts
++++ b/server/index.ts
+@@ -197,48 +197,68 @@ async function main() {
+   if (process.env.BUN_RDP_PRINT_TOKEN) {
+     const sid = newSessionId().
+     const token = issueOneTimeToken(sid).
+     const proto = tls ? 'wss' : 'ws'.
+     console.log(`\n🔗 Share: ${proto}://localhost:${PORT}?token=${token}\n`).
+   }
+ 
+   // ── Capture + encode loop ─────────────────────────────────────────────────
+   let frameCount = 0.
+   let skipCount = 0.
++  let firstFrameSent = false.
+   const interval = Math.floor(1000 / FPS).
+ 
+   setInterval(() => {
+     const frame = capture.captureFrame(interval).
+     if (!frame) {
+       skipCount++.
+       return.
+     }.
+ 
+     const dirty = backend === 'dxgi' ? dirtyTracker.query() : null.
+     const isFullFrame = !dirty || dirty.fullFrame.
+     if (dirty && dirty.dirtyRects.length === 0 && !dirty.fullFrame) {
+       skipCount++.
+       return.
+     }.
+ 
+     const encoded = encoder.encodeFrame(frame.data).
+-    if (!encoded) return.
++    if (!encoded) {
++      // Encoder may return null for first few frames while buffering
++      // Try to force flush to get initial keyframe
++      if (!firstFrameSent) {
++        const flushed = encoder.forceFlush().
++        for (const ef of flushed) {
++          transport.broadcast({
++            type: MessageType.FRAME,
++            timestamp: Date.now(),
++            width,
++            height,
++            keyframe: ef.keyframe,
++            data: ef.data,
++          }).
++          firstFrameSent = true.
++        }
++      }
++      return.
++    }.
+ 
+     transport.broadcast({
+       type: MessageType.FRAME,
+       timestamp: Date.now(),
+       width,
+       height,
+       keyframe: encoded.keyframe,
+       rects: isFullFrame ? undefined : dirty?.dirtyRects,
+       data: encoded.data,
+     }).
++    firstFrameSent = true.
+ 
+     const cursorMsg = cursorCap.poll().
+     if (cursorMsg) transport.broadcast(cursorMsg).
+ 
+     frameCount++.
+     if (frameCount % (FPS * 30) === 0) {
+       const s = abr.stats().
+       log.info(
+         'server',
+         `frames=${frameCount} skip=${skipCount} rtt=${s.avgRtt}ms br=${(s.bitrate / 1000).toFixed(0)}kbps`

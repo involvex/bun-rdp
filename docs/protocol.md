@@ -39,6 +39,7 @@ Carries one encoded H.264 Annex-B video frame.
 ```
 
 **Client behaviour:**
+
 - On first `FRAME` (or after reconnect): wait for `keyframe: true` before decoding
 - If `rects` present: only composite dirty regions onto the display canvas
 - Pass `data` to `VideoDecoder.decode(new EncodedVideoChunk({ type: keyframe ? 'key' : 'delta', … }))`
@@ -86,6 +87,7 @@ Cursor shape change notification.
 ```
 
 **Client behaviour:**
+
 - Convert BGRA → RGBA
 - Paint to `OffscreenCanvas` → `convertToBlob()` → `URL.createObjectURL()`
 - Set as `src` of a CSS-positioned `<img>` overlay
@@ -129,11 +131,13 @@ ABR controller uses RTT samples for bitrate decisions.
 ### `AUTH` (0x06) — Bidirectional
 
 **Client → Server (authenticate):**
+
 ```typescript
 { type: 6, token: '<base64url HMAC token>' }
 ```
 
 **Server → Client (refresh):**
+
 ```typescript
 { type: 6, token: '<new session token>', sessionId: 'abc123' }
 ```
@@ -141,6 +145,7 @@ ABR controller uses RTT samples for bitrate decisions.
 Server responds with a fresh session token after each successful auth.
 
 **Token format** (base64url-decoded):
+
 ```
 type:sessionId:expiry_unix_ms:hmac_sha256_hex
 ```
@@ -160,6 +165,7 @@ Types: `session` (1h), `refresh` (24h), `onetime` (single-use)
 ```
 
 **Client behaviour:**
+
 - Pass to `AudioDecoder.decode(new EncodedAudioChunk({ type: 'key', … }))`
 - Output `AudioData` → `AudioWorklet` → `AudioContext.destination`
 

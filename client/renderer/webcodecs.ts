@@ -7,41 +7,77 @@
  * Ref: https://developer.mozilla.org/en-US/docs/Web/API/VideoDecoder
  *
  * Flow:
- *   Uint8Array (Annex-B)
+ *   Uint8Array (Annex-B from server)
+ *     → AVCC + avcC description
  *     → EncodedVideoChunk
- *     → VideoDecoder  (H.264 / avc1.42E01E baseline)
- *     → VideoFrame    (GPU-accelerated)
- *     → drawImage() on Canvas   OR   WebGPU texture upload
+ *     → VideoDecoder  (avc1.* from SPS)
+ *     → VideoFrame
+ *     → drawImage() on Canvas2D
+ *
+ * Note: `VideoDecoder.configure()` does not throw on Edge for bad configs —
+ * failures arrive later via the error callback. Always probe with
+ * `isConfigSupported({ …, description })` and wait for settle before decoding.
  */
+
+import { annexBHasIdr, annexBToAvcc, extractAvcCFromAnnexB } from './h264-bitstream';
 
 // ─── Support check ────────────────────────────────────────────────────────────
 
-/** H.264 Baseline profile codec string used for WebCodecs */
-export const H264_CODEC = 'avc1.42E01E';
+/** H.264 Baseline (≤720p) — avc1.42E01E */
+export const H264_CODEC_BASELINE = 'avc1.42E01E';
+/** H.264 Main Level 4.0 (1080p inbox MFT) — avc1.4D4028 */
+export const H264_CODEC_MAIN = 'avc1.4D4028';
+/** H.264 High Level 4.0 — avc1.640028 */
+export const H264_CODEC_HIGH = 'avc1.640028';
+/** Preferred fallback codec string */
+export const H264_CODEC = H264_CODEC_MAIN;
+
+const ACCEL_HW_FIRST: HardwareAcceleration[] = [
+  'prefer-hardware',
+  'no-preference',
+  'prefer-software',
+];
+const ACCEL_SW_FIRST: HardwareAcceleration[] = [
+  'prefer-software',
+  'no-preference',
+  'prefer-hardware',
+];
 
 /**
  * Check if the browser supports H.264 decoding via WebCodecs.
  * Call this before creating a WebCodecsDecoder instance.
+ *
+ * Edge often returns `supported: false` for `prefer-hardware` alone
+ * (even when software decode works); Chrome is more permissive.
  */
 export async function isWebCodecsSupported(): Promise<boolean> {
   if (typeof VideoDecoder === 'undefined') return false;
-  try {
-    const { supported } = await VideoDecoder.isConfigSupported({
-      codec: H264_CODEC,
-      hardwareAcceleration: 'prefer-hardware',
-    });
-    return supported ?? false;
-  } catch {
-    return false;
+  const codecs = [H264_CODEC_MAIN, H264_CODEC_HIGH, H264_CODEC_BASELINE];
+  for (const codec of codecs) {
+    for (const hardwareAcceleration of ACCEL_HW_FIRST) {
+      try {
+        const { supported } = await VideoDecoder.isConfigSupported({
+          codec,
+          hardwareAcceleration,
+        });
+        if (supported) return true;
+      } catch {
+        /* try next */
+      }
+    }
   }
+  return false;
 }
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export interface DecoderConfig {
-  /** Canvas element to render decoded frames onto */
+  /** Canvas element to render decoded frames onto (Canvas2D path) */
   canvas: HTMLCanvasElement;
-  /** Called on every decoded frame (optional — use for custom rendering) */
+  /**
+   * Called on every decoded frame.
+   * The decoder does NOT close the frame when this is set — the caller must close it.
+   */
   onFrame?: (frame: VideoFrame) => void;
   /** Called on decode errors */
   onError?: (e: Error) => void;
@@ -58,6 +94,11 @@ export class WebCodecsDecoder {
   private canvas: HTMLCanvasElement;
   private ctx2d: CanvasRenderingContext2D | null = null;
   private cfg: DecoderConfig;
+  private configured = false;
+  /** Suppress user-facing errors while probing configure fallbacks */
+  private configuring = false;
+  private width = 0;
+  private height = 0;
 
   /** Number of frames decoded successfully */
   framesDecoded = 0;
@@ -67,53 +108,199 @@ export class WebCodecsDecoder {
   constructor(cfg: DecoderConfig) {
     this.cfg = cfg;
     this.canvas = cfg.canvas;
-    this.ctx2d = cfg.canvas.getContext('2d');
+    // Only acquire 2D context when we will draw ourselves (no custom onFrame)
+    if (!cfg.onFrame) {
+      this.ctx2d = cfg.canvas.getContext('2d');
+    }
   }
 
   // ── Init ──────────────────────────────────────────────────────────────────
 
+  /**
+   * Prepare canvas size and allocate the VideoDecoder.
+   * Actual `configure()` waits for the first keyframe so we can build avcC.
+   */
   async init(width: number, height: number): Promise<void> {
+    this.width = width;
+    this.height = height;
     this.canvas.width = width;
     this.canvas.height = height;
+    this.configured = false;
+    this.decoder = this._newDecoder();
+  }
 
-    this.decoder = new VideoDecoder({
+  private _newDecoder(): VideoDecoder {
+    return new VideoDecoder({
       output: (frame) => this._onFrame(frame),
       error: (e) => this._onError(e),
     });
+  }
 
-    await this.decoder.configure({
-      codec: H264_CODEC,
-      codedWidth: width,
-      codedHeight: height,
-      hardwareAcceleration: (this.cfg.hwAccel ?? true) ? 'prefer-hardware' : 'prefer-software',
-      // `latencyMode` is a newer spec addition not yet in TS 5.9's lib.dom.d.ts —
-      // kept at runtime for browsers that support it, alongside optimizeForLatency.
-      latencyMode: this.cfg.latencyMode ?? 'realtime',
-      optimizeForLatency: (this.cfg.latencyMode ?? 'realtime') === 'realtime',
-    } as VideoDecoderConfig);
+  /**
+   * Configure from the first Annex-B keyframe (extracts SPS/PPS → avcC).
+   * Safe to call more than once; no-ops after the first success.
+   */
+  async ensureConfigured(annexBKeyframe: Uint8Array): Promise<boolean> {
+    if (this.configured && this.decoder?.state === 'configured') return true;
 
-    console.log(`[decoder] WebCodecs H.264 ready — ${width}x${height}`);
+    const avc = extractAvcCFromAnnexB(annexBKeyframe);
+    if (!avc) {
+      console.warn('[decoder] Keyframe missing SPS/PPS — cannot build avcC');
+      return false;
+    }
+    const accelOrder = (this.cfg.hwAccel ?? true) ? ACCEL_HW_FIRST : ACCEL_SW_FIRST;
+    const candidates = [avc.codec, H264_CODEC_MAIN, H264_CODEC_HIGH, H264_CODEC_BASELINE];
+
+    this.configuring = true;
+    try {
+      for (const codec of candidates) {
+        for (const hardwareAcceleration of accelOrder) {
+          // Edge rejects some size+description combos — try with and without coded size
+          for (const withSize of [true, false]) {
+            const config: VideoDecoderConfig = {
+              codec,
+              description: avc.description,
+              hardwareAcceleration,
+              optimizeForLatency: (this.cfg.latencyMode ?? 'realtime') === 'realtime',
+            };
+            if (withSize && this.width > 0 && this.height > 0) {
+              config.codedWidth = this.width;
+              config.codedHeight = this.height;
+            }
+
+            const ok = await this._tryConfigure(config);
+            if (ok) {
+              console.log(
+                `[decoder] WebCodecs H.264 ready — ${this.width}x${this.height} ${codec} (${hardwareAcceleration}${withSize ? '' : ', no size'})`
+              );
+              this.configured = true;
+              return true;
+            }
+          }
+        }
+      }
+    } finally {
+      this.configuring = false;
+    }
+
+    console.error('[decoder] No H.264 codec configuration accepted');
+    return false;
+  }
+
+  /**
+   * Probe isConfigSupported (with description), configure, then wait briefly
+   * so Edge can reject via the error callback before we claim success.
+   */
+  private async _tryConfigure(config: VideoDecoderConfig): Promise<boolean> {
+    try {
+      const { supported } = await VideoDecoder.isConfigSupported(config);
+      if (!supported) return false;
+    } catch {
+      return false;
+    }
+
+    // Fresh decoder per attempt — a failed configure leaves the old one unusable
+    try {
+      if (this.decoder && this.decoder.state !== 'closed') this.decoder.close();
+    } catch {
+      /* ignore */
+    }
+    this.decoder = this._newDecoder();
+
+    return await new Promise<boolean>((resolve) => {
+      let settled = false;
+      const finish = (ok: boolean) => {
+        if (settled) return;
+        settled = true;
+        resolve(ok);
+      };
+
+      // Temporarily route errors to this attempt
+      const dec = new VideoDecoder({
+        output: (frame) => this._onFrame(frame),
+        error: (e) => {
+          if (!settled) {
+            console.warn(
+              `[decoder] configure rejected async: ${config.codec}/${config.hardwareAcceleration}`,
+              e.message ?? e
+            );
+            try {
+              dec.close();
+            } catch {
+              /* ignore */
+            }
+            finish(false);
+            return;
+          }
+          this._onError(e);
+        },
+      });
+      this.decoder = dec;
+
+      try {
+        dec.configure(config);
+      } catch (e) {
+        console.warn('[decoder] configure threw:', e);
+        try {
+          dec.close();
+        } catch {
+          /* ignore */
+        }
+        finish(false);
+        return;
+      }
+
+      // Edge often flips to configured then errors on the next task — wait a frame
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          if (settled) return;
+          if (dec.state === 'configured') {
+            finish(true);
+          } else {
+            try {
+              dec.close();
+            } catch {
+              /* ignore */
+            }
+            finish(false);
+          }
+        }, 30);
+      });
+    });
   }
 
   // ── Decode ────────────────────────────────────────────────────────────────
 
   /**
    * Feed an Annex-B encoded frame into the decoder.
-   * @param data     Raw Annex-B bytes (Uint8Array)
-   * @param keyframe Whether this is a keyframe (IDR)
-   * @param timestampMs Presentation timestamp in milliseconds
+   * Converts to AVCC and configures from SPS/PPS on the first keyframe.
    */
-  decode(data: Uint8Array, keyframe: boolean, timestampMs: number): void {
+  async decode(data: Uint8Array, _keyframe: boolean, timestampMs: number): Promise<void> {
     if (!this.decoder || this.decoder.state === 'closed') return;
 
+    // Trust the bitstream: server may still flag P-frames as key before an IDR lands
+    const isIdr = annexBHasIdr(data);
+    if (!this.configured) {
+      if (!isIdr) return;
+      const ok = await this.ensureConfigured(data);
+      if (!ok) return;
+    }
+
+    if (this.decoder.state !== 'configured') return;
+
+    const avcc = annexBToAvcc(data);
     const chunk = new EncodedVideoChunk({
-      type: keyframe ? 'key' : 'delta',
+      type: isIdr ? 'key' : 'delta',
       timestamp: timestampMs * 1_000, // WebCodecs uses microseconds
       duration: 0,
-      data: data,
+      data: avcc,
     });
 
-    this.decoder.decode(chunk);
+    try {
+      this.decoder.decode(chunk);
+    } catch (e) {
+      this._onError(e instanceof Error ? e : new Error(String(e)));
+    }
   }
 
   // ── Frame output ──────────────────────────────────────────────────────────
@@ -121,22 +308,32 @@ export class WebCodecsDecoder {
   private _onFrame(frame: VideoFrame): void {
     this.framesDecoded++;
 
-    // Custom handler first
     if (this.cfg.onFrame) {
+      // Caller owns the frame lifetime (must close)
       this.cfg.onFrame(frame);
-      frame.close();
       return;
     }
 
-    // Default: draw to canvas
     if (this.ctx2d) {
       this.ctx2d.drawImage(frame, 0, 0);
     }
-    frame.close(); // MUST close to release GPU memory
+    frame.close();
   }
 
   private _onError(e: Error): void {
+    if (this.configuring) return;
     this.errors++;
+    // Late Edge reject after we thought configure succeeded — allow retry on next IDR
+    if (this.configured && /unsupported configuration/i.test(e.message ?? '')) {
+      console.warn('[decoder] Config lost after configure — will retry on next IDR');
+      this.configured = false;
+      try {
+        if (this.decoder && this.decoder.state !== 'closed') this.decoder.close();
+      } catch {
+        /* ignore */
+      }
+      this.decoder = this._newDecoder();
+    }
     console.error('[decoder] WebCodecs error:', e);
     this.cfg.onError?.(e);
   }
@@ -157,6 +354,7 @@ export class WebCodecsDecoder {
    */
   async reset(width: number, height: number): Promise<void> {
     this.decoder?.reset();
+    this.configured = false;
     await this.init(width, height);
     console.log('[decoder] Reset — next frame must be a keyframe');
   }
@@ -164,28 +362,10 @@ export class WebCodecsDecoder {
   dispose(): void {
     if (this.decoder?.state !== 'closed') this.decoder?.close();
     this.decoder = null;
+    this.configured = false;
   }
 
   get isReady(): boolean {
-    return this.decoder?.state === 'configured';
+    return this.configured && this.decoder?.state === 'configured';
   }
-}
-
-// ─── WebGPU texture upload helper ────────────────────────────────────────────
-
-/**
- * Upload a VideoFrame directly to a WebGPU texture (zero-copy on GPU).
- * Use this instead of drawImage() for the WebGPU rendering path.
- */
-export function uploadFrameToWebGPU(
-  device: GPUDevice,
-  texture: GPUTexture,
-  frame: VideoFrame
-): void {
-  // copyExternalImageToTexture is the fast path — no readback to CPU
-  device.queue.copyExternalImageToTexture(
-    { source: frame, flipY: false },
-    { texture },
-    { width: frame.displayWidth, height: frame.displayHeight }
-  );
 }

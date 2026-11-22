@@ -1,22 +1,19 @@
 import { decodeMessage, encodeMessage, MessageType } from '../packages/core-protocol';
-import { CanvasRenderer } from './renderer/canvas';
 import { isWebCodecsSupported, WebCodecsDecoder } from './renderer/webcodecs';
-import { WebGPURenderer } from './renderer/webgpu';
 
 // Pin IPv4 — avoids Windows resolving localhost to ::1 against an IPv4-only listener
 const SERVER = process.env.SERVER ?? 'ws://127.0.0.1:9001';
 const TOKEN = process.env.TOKEN ?? '';
 
-// Dev mode detection
 const IS_DEV = import.meta.env?.DEV ?? process.env.NODE_ENV === 'development';
 
-// ── WebSocket (connect timeout + auto-reconnect) ───────────────────────────
 const CONNECT_TIMEOUT_MS = 5_000;
 const RECONNECT_MAX_DELAY_MS = 8_000;
 
 let decoder: WebCodecsDecoder | null = null;
-let renderer: WebGPURenderer | CanvasRenderer | null = null;
 let canvas: HTMLCanvasElement | null = null;
+let ctx2d: CanvasRenderingContext2D | null = null;
+let firstFrameDrawn = false;
 
 let reconnectAttempt = 0;
 let connectTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -28,7 +25,6 @@ function clearConnectTimeout() {
   }
 }
 
-/** Abort a stalled handshake — no feedback is given while CONNECTING */
 function armConnectTimeout(socket: WebSocket) {
   clearConnectTimeout();
   connectTimeout = setTimeout(() => {
@@ -49,6 +45,7 @@ function scheduleReconnect() {
 
 function connect(attempt = 0) {
   console.log(`[client] Connecting → ${SERVER}${attempt > 0 ? ` (retry ${attempt})` : ''}`);
+  firstFrameDrawn = false;
   const socket = new WebSocket(SERVER);
   socket.binaryType = 'arraybuffer';
   armConnectTimeout(socket);
@@ -58,7 +55,6 @@ function connect(attempt = 0) {
     console.log('[client] Connected →', SERVER);
     socket.send(encodeMessage({ type: MessageType.AUTH, token: TOKEN }));
 
-    // Set up canvas (Node/Bun: use OffscreenCanvas or skip for headless)
     if (typeof document !== 'undefined') {
       canvas =
         (document.getElementById('remote') as HTMLCanvasElement) ??
@@ -66,7 +62,7 @@ function connect(attempt = 0) {
     }
 
     const webCodecsOk = typeof VideoDecoder !== 'undefined' && (await isWebCodecsSupported());
-    console.log('[client] WebCodecs:', webCodecsOk ? '✅' : '❌ (will use Canvas2D)');
+    console.log('[client] WebCodecs:', webCodecsOk ? '✅' : '❌');
   };
 
   socket.onmessage = async ({ data }) => {
@@ -75,9 +71,14 @@ function connect(attempt = 0) {
 
     switch (msg.type) {
       case MessageType.FRAME: {
+        console.log('[client] FRAME received:', {
+          width: msg.width,
+          height: msg.height,
+          keyframe: msg.keyframe,
+          dataSize: msg.data?.length ?? 0,
+        });
         if (!canvas) break;
 
-        // Lazy-init decoder + renderer on first frame (we now know dimensions)
         if (!decoder) {
           const webCodecsOk = await isWebCodecsSupported();
           console.log('[client] First frame received:', {
@@ -87,46 +88,42 @@ function connect(attempt = 0) {
             dataSize: msg.data.length,
           });
 
-          if (webCodecsOk) {
-            decoder = new WebCodecsDecoder({
-              canvas: canvas!,
-              onError: (e) => {
-                console.error('[client] Decoder error:', e);
-              },
-            });
-            await decoder.init(msg.width, msg.height);
+          if (!webCodecsOk) {
+            console.error('[client] WebCodecs unsupported');
+            break;
+          }
 
-            // Try WebGPU renderer — fall back to Canvas 2D
-            const gpu = new WebGPURenderer(canvas);
-            if (await gpu.init(msg.width, msg.height)) {
-              renderer = gpu;
-              // Override decoder's onFrame to use WebGPU
-              decoder = new WebCodecsDecoder({
-                canvas: canvas!,
-                onFrame: (frame) => {
+          ctx2d = canvas.getContext('2d');
+          canvas.width = msg.width;
+          canvas.height = msg.height;
+
+          decoder = new WebCodecsDecoder({
+            canvas,
+            onFrame: (frame) => {
+              try {
+                ctx2d?.drawImage(frame, 0, 0);
+                if (!firstFrameDrawn) {
+                  firstFrameDrawn = true;
                   console.log(
-                    '[client] Frame decoded:',
+                    '[client] First frame drawn:',
                     frame.displayWidth,
                     'x',
                     frame.displayHeight
                   );
-                  (renderer as WebGPURenderer).renderFrame(frame);
-                  frame.close();
-                },
-                onError: (e) => {
-                  console.error('[client] Decoder error:', e);
-                },
-              });
-              await decoder.init(msg.width, msg.height);
-            } else {
-              renderer = new CanvasRenderer(canvas);
-            }
-          } else {
-            // No WebCodecs — fallback Canvas2D + raw BGRA (if server sends uncompressed)
-            renderer = new CanvasRenderer(canvas);
-          }
+                }
+              } finally {
+                frame.close();
+              }
+            },
+            onError: (e) => {
+              console.error('[client] Decoder error:', e);
+            },
+          });
+          await decoder.init(msg.width, msg.height);
           console.log('[client] Decoder initialized, ready:', decoder?.isReady);
         }
+
+        if (!msg.keyframe && !firstFrameDrawn) break;
 
         if (decoder?.isReady) {
           console.log('[client] Decoding frame:', {
@@ -154,21 +151,18 @@ function connect(attempt = 0) {
   socket.onclose = (e) => {
     clearConnectTimeout();
     if (IS_DEV && e.code === 1006) {
-      // Abnormal closure during dev - expected when server restarts
       console.log('[client] Disconnected (server restart?)');
     } else {
       console.log('[client] Disconnected', e.code, e.reason);
     }
     decoder?.dispose();
     decoder = null;
-    renderer?.dispose?.();
-    renderer = null;
+    ctx2d = null;
     scheduleReconnect();
   };
 
   socket.onerror = (e) => {
     if (!IS_DEV) console.error('[client] Error', e);
-    // In dev, errors are expected during server restart
   };
 }
 

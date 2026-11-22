@@ -5,163 +5,102 @@
     "": {
       "name": "bun-rdp",
       "dependencies": {
-        "bun-win32": "2.0.2",
+        "bun-win32": "3.0.0",
         "selfsigned": "5.5.0",
       },
       "devDependencies": {
-        "@biomejs/biome": "2.5.12",
-        "@types/bun": "1.4.2",
-        "@webgpu/types": "0.1.72",
+        "@biomejs/biome": "2.6.8",
+        "@types/bun": "1.4.5",
+        "@webgpu/types": "0.1.74",
         "typescript": "^5.0.0",
         "vite": "^5.0.0",
       },
     },
   },
-  "overrides": {
-    "@bun-win32/glu32": "1.0.12",
-    "@bun-win32/gpu": "1.2.0",
-    "@bun-win32/hid": "1.0.3",
-    "@bun-win32/httpapi": "1.0.0",
-    "@bun-win32/ktmw32": "1.0.1",
-    "@bun-win32/magnification": "1.0.0",
-    "@bun-win32/mf": "1.0.1",
-    "@bun-win32/mfplat": "1.0.0",
-    "@bun-win32/mfreadwrite": "1.0.0",
-    "@bun-win32/mi": "1.0.0",
-    "@bun-win32/mmdevapi": "1.0.0",
-    "@bun-win32/mpr": "1.0.0",
-    "@bun-win32/mscms": "1.0.0",
-    "@bun-win32/msi": "1.0.1",
-    "@bun-win32/ncrypt": "1.0.0",
-    "@bun-win32/netapi32": "1.0.4",
-    "@bun-win32/normaliz": "1.0.0",
-    "@bun-win32/ntdll": "1.0.7",
-    "@bun-win32/ntdsapi": "1.0.0",
-    "@bun-win32/ole32": "1.0.1",
-    "@bun-win32/opengl32": "1.4.11",
-    "@bun-win32/pdh": "1.0.4",
-    "@bun-win32/powrprof": "1.0.1",
-    "@bun-win32/prntvpt": "1.0.0",
-    "@bun-win32/propsys": "1.0.0",
-    "@bun-win32/psapi": "2.0.8",
-    "@bun-win32/quartz": "1.0.0",
-    "@bun-win32/rasapi32": "1.0.0",
-    "@bun-win32/rpcrt4": "1.0.1",
-    "@bun-win32/rstrtmgr": "1.0.0",
-    "@bun-win32/secur32": "1.0.4",
-    "@bun-win32/sensapi": "1.0.0",
-    "@bun-win32/setupapi": "1.0.0",
-    "@bun-win32/shlwapi": "1.0.10",
-    "@bun-win32/srclient": "1.0.0",
-    "@bun-win32/sspicli": "1.0.5",
-    "@bun-win32/taskschd": "1.0.0",
-    "@bun-win32/tbs": "1.0.0",
-    "@bun-win32/tdh": "1.0.0",
-    "@bun-win32/userenv": "1.0.0",
-    "@bun-win32/uxtheme": "1.0.0",
-    "@bun-win32/version": "1.0.0",
-    "@bun-win32/virtdisk": "1.0.1",
-    "@bun-win32/vssapi": "1.0.0",
-    "@bun-win32/webauthn": "1.0.0",
-    "@bun-win32/wer": "1.0.1",
-    "@bun-win32/wevtapi": "1.0.0",
-    "@bun-win32/wimgapi": "1.0.0",
-    "@bun-win32/windowscodecs": "1.0.0",
-    "@bun-win32/winhttp": "1.0.1",
-    "@bun-win32/wininet": "1.0.1",
-    "@bun-win32/winmm": "1.0.2",
-    "@bun-win32/winscard": "1.0.0",
-    "@bun-win32/winspool": "1.0.2",
-    "@bun-win32/wintrust": "1.0.0",
-    "@bun-win32/winusb": "1.0.0",
-    "@bun-win32/wldap32": "1.0.0",
-    "@bun-win32/wscapi": "1.0.0",
-    "@bun-win32/wtsapi32": "1.0.0",
-    "@bun-win32/wuapi": "1.0.0",
-    "@bun-win32/xaudio2_9": "1.0.0",
-    "@bun-win32/xinput1_4": "1.0.0",
-    "@bun-win32/xinput9_1_0": "1.0.0",
-  },
   "packages": {
-    "@biomejs/biome": ["@biomejs/biome@2.5.12", "", { "optionalDependencies": { "@biomejs/cli-darwin-arm64": "2.5.12", "@biomejs/cli-darwin-x64": "2.5.12", "@biomejs/cli-linux-arm64": "2.5.12", "@biomejs/cli-linux-arm64-musl": "2.5.12", "@biomejs/cli-linux-x64": "2.5.12", "@biomejs/cli-linux-x64-musl": "2.5.12", "@biomejs/cli-win32-arm64": "2.5.12", "@biomejs/cli-win32-x64": "2.5.12" }, "bin": { "biome": "bin/biome" } }, "sha512-Lw4VHZRebrReBBnlHa12JQjnIBm3JJAA55PDB9LbBVBF0q4RYphm6KfmIjqtPhf61MxZ5Q9KoK8R8x+7per5Aw=="],
+    "@biomejs/biome": ["@biomejs/biome@2.6.8", "", { "optionalDependencies": { "@biomejs/cli-android-arm64": "2.6.8", "@biomejs/cli-android-x64": "2.6.8", "@biomejs/cli-darwin-arm64": "2.6.8", "@biomejs/cli-darwin-x64": "2.6.8", "@biomejs/cli-linux-arm64": "2.6.8", "@biomejs/cli-linux-arm64-musl": "2.6.8", "@biomejs/cli-linux-x64": "2.6.8", "@biomejs/cli-linux-x64-musl": "2.6.8", "@biomejs/cli-win32-arm64": "2.6.8", "@biomejs/cli-win32-x64": "2.6.8" }, "bin": { "biome": "bin/biome" } }, "sha512-kqZUFvX6/aYQOmzfRN5ANcfNS9wLH4aHLWWP/dQKyhRZVoA6rdWszA7DGugFcxPbMiznUyVYyukVl+ExZN4PQA=="],
 
-    "@biomejs/cli-darwin-arm64": ["@biomejs/cli-darwin-arm64@2.5.12", "", { "os": "darwin", "cpu": "arm64" }, "sha512-lCRY1rwgNeWNgTr4DI/u6ZwXTRwRLHAvbaio1YLLGS+4r1nhvB2ssyPqIpfUSmRveNfv0fn/N58C7CAdK2XVrg=="],
+    "@biomejs/cli-android-arm64": ["@biomejs/cli-android-arm64@2.6.8", "", { "os": "android", "cpu": "arm64" }, "sha512-X4JKPLK85kfUTwuuaORFplnBfGjKkp62PsFhhcL7F/Tpltc7pyUofjlkkMnlZZLWsifFl7LNB8ngVrwJg1uo1Q=="],
 
-    "@biomejs/cli-darwin-x64": ["@biomejs/cli-darwin-x64@2.5.12", "", { "os": "darwin", "cpu": "x64" }, "sha512-vhPgwnh+6tN3ArdAXuET99xaNbFt7CG82Bqn+omHVLC5xdVx45JsYjGPmUIGNzjDek5XdNCP1HKksK7fn8+3bQ=="],
+    "@biomejs/cli-android-x64": ["@biomejs/cli-android-x64@2.6.8", "", { "os": "android", "cpu": "x64" }, "sha512-C3Hk485vl+deEj53K08+SYYelPIPkdSZL3qHuD31Xi+qydVa4q2ze+aCYo1k3iJGWtvWtjHaGkDh7S2sX6wk8w=="],
 
-    "@biomejs/cli-linux-arm64": ["@biomejs/cli-linux-arm64@2.5.12", "", { "os": "linux", "cpu": "arm64" }, "sha512-2gp8aVwXYKdAtmBfRFCUuyDMcfN1ahHqUkGfLYrZlNRFmryMATLVvJgWKvyA8wu4Rwn5OSxM1UcUmOuOFNGeBQ=="],
+    "@biomejs/cli-darwin-arm64": ["@biomejs/cli-darwin-arm64@2.6.8", "", { "os": "darwin", "cpu": "arm64" }, "sha512-DHyj+JnRHcn4YdvpiqgTFZMYKSPELMCfFpNNlEuu1L8DKTGXhzW7raIwdsbo2Ie9nCljQLAQkVWQk/mwM0ueiA=="],
 
-    "@biomejs/cli-linux-arm64-musl": ["@biomejs/cli-linux-arm64-musl@2.5.12", "", { "os": "linux", "cpu": "arm64" }, "sha512-couHYjFLL5uuI8ne6zhT7KwEsXo5YP7ry/2xmEqah7qanu0YmfDi3mwJg47YXSuv/NpZj22CZzcRH/5c4gjPSQ=="],
+    "@biomejs/cli-darwin-x64": ["@biomejs/cli-darwin-x64@2.6.8", "", { "os": "darwin", "cpu": "x64" }, "sha512-QWWUPjlA0RnkkgYnFLUHZu+RrDc0FdK0A+wEPA+dENQJwsuSHMH89lspnAw2QUWWc9VHyfluGx1Xmp6Y2GZi8Q=="],
 
-    "@biomejs/cli-linux-x64": ["@biomejs/cli-linux-x64@2.5.12", "", { "os": "linux", "cpu": "x64" }, "sha512-SnvOs3TSTiuia4SQOUNe1aWC9RT4+YkjcKnOhL/nsKOV0k5ycgBkDzF0lUxKn1V7Q8CLTRq6iV23ZAivHomRoA=="],
+    "@biomejs/cli-linux-arm64": ["@biomejs/cli-linux-arm64@2.6.8", "", { "os": "linux", "cpu": "arm64", "libc": "glibc" }, "sha512-0Bjim8lKwnrvXUHoI4k3Tb51BjoiLEwDnovCI8nSzkk6wj3dShiuAjrx6+X0Hjf4ejR1sRZgTQiSDHlpy9vB7w=="],
 
-    "@biomejs/cli-linux-x64-musl": ["@biomejs/cli-linux-x64-musl@2.5.12", "", { "os": "linux", "cpu": "x64" }, "sha512-8A0oDW58/w9f/PQNYuq0sGUZtGtGrkNF4Z6n0PUoXpLCshi85vtKTv1XSznQawhdE4MXJ8ufpzHXyLFe87M/+w=="],
+    "@biomejs/cli-linux-arm64-musl": ["@biomejs/cli-linux-arm64-musl@2.6.8", "", { "os": "linux", "cpu": "arm64", "libc": "musl" }, "sha512-WB9PhOitX+bRc0G3+GNJGlvbKoWn3JoB9z4E04JQizIC9aPCQyIvwvWG7QZHxw6k20Fi+dHLmZ2fSEmBa9HqiA=="],
 
-    "@biomejs/cli-win32-arm64": ["@biomejs/cli-win32-arm64@2.5.12", "", { "os": "win32", "cpu": "arm64" }, "sha512-b9vtoZFsuZt1pdjNwJvXl0f+BpayRzV008uS2+JpmwIKdSE2qdu4A/l04FESwLoou5g2E/Qlec0xwJydZplH+A=="],
+    "@biomejs/cli-linux-x64": ["@biomejs/cli-linux-x64@2.6.8", "", { "os": "linux", "cpu": "x64", "libc": "glibc" }, "sha512-XIk3pLQT56I6Tti+u0DF8FtSNXjCMTPbxVTzfJ9cS2t1ImVKvrqV5b52GuEaJg6/wuiXvz0sjfb5saB4TPRjzA=="],
 
-    "@biomejs/cli-win32-x64": ["@biomejs/cli-win32-x64@2.5.12", "", { "os": "win32", "cpu": "x64" }, "sha512-B1R/l+CwEpKFSuqiwePzPNRk1EiJN8kc0UhdafNz6MZN9v5OFP9HYP1irptvWzHrwVI4blVNGMbxc5zt70m3IA=="],
+    "@biomejs/cli-linux-x64-musl": ["@biomejs/cli-linux-x64-musl@2.6.8", "", { "os": "linux", "cpu": "x64", "libc": "musl" }, "sha512-64Yzo+J4fEk7Kf9SMnVdVxC+Y2A2e/L86QTP9JjGQ57lsddyELLpbBcNMxSJggre2T1AvISwwSrOApkBAHDqNA=="],
+
+    "@biomejs/cli-win32-arm64": ["@biomejs/cli-win32-arm64@2.6.8", "", { "os": "win32", "cpu": "arm64" }, "sha512-ezjCEZzHIWE2pdh83a7zLVcAAcDaERcTcvfA7uWlxqz/1CuDxgtfO19pDg9B6YY4wKYIDvYBw2QCMnqIshSwmw=="],
+
+    "@biomejs/cli-win32-x64": ["@biomejs/cli-win32-x64@2.6.8", "", { "os": "win32", "cpu": "x64" }, "sha512-cD6HvGczZUiAYsY8s2TxxXj2AHFzEdMomvVJfEjzOjBM45nGqIDfBpbtvwGQzDCN8X2yKKk9u1jnDZisT2nxIg=="],
 
     "@bun-win32/activeds": ["@bun-win32/activeds@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-69ygPAEYyJj44YrtIo+XErhXn0NWjvQr9NPgYB0qiFjBpD3vCveQdrqhig5gHExZgI6W6kd9hzsddskkVSSliQ=="],
 
-    "@bun-win32/advapi32": ["@bun-win32/advapi32@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-wEPqWGoLIvyF/rCXGj2dBxlUpjoKMPg0rFWEZfiE153sRkt1ioYPDjMUF1wGUa2etbMoSLXReviGPsslnTkIqg=="],
+    "@bun-win32/advapi32": ["@bun-win32/advapi32@3.0.0", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-cLiX/PrlUUcFFp3z5K4su5srrRvmEB/ggy6elqaahKY/PImZ0VZXIJIKdzA66hhrjAoP02j2aHbdLGif6URVDw=="],
 
-    "@bun-win32/all": ["@bun-win32/all@2.0.2", "", { "dependencies": { "@bun-win32/activeds": "2.0.1", "@bun-win32/advapi32": "2.0.1", "@bun-win32/amsi": "2.0.1", "@bun-win32/avifil32": "2.0.1", "@bun-win32/avrt": "2.0.1", "@bun-win32/bcrypt": "2.0.1", "@bun-win32/bluetoothapis": "2.0.1", "@bun-win32/cabinet": "2.0.1", "@bun-win32/cfgmgr32": "2.0.1", "@bun-win32/cldapi": "2.0.1", "@bun-win32/clfsw32": "2.0.1", "@bun-win32/clusapi": "2.0.1", "@bun-win32/combase": "2.0.1", "@bun-win32/comctl32": "2.0.1", "@bun-win32/comdlg32": "2.0.1", "@bun-win32/core": "2.0.1", "@bun-win32/credui": "2.0.1", "@bun-win32/crypt32": "2.0.1", "@bun-win32/d2d1": "2.0.1", "@bun-win32/d3d11": "2.0.1", "@bun-win32/d3d12": "2.0.1", "@bun-win32/d3dcompiler_47": "2.0.1", "@bun-win32/dbghelp": "2.0.1", "@bun-win32/dcomp": "2.0.1", "@bun-win32/dinput8": "2.0.1", "@bun-win32/directml": "2.0.1", "@bun-win32/dismapi": "2.0.1", "@bun-win32/dnsapi": "2.0.1", "@bun-win32/dsound": "2.0.1", "@bun-win32/dwmapi": "2.0.1", "@bun-win32/dwrite": "2.0.1", "@bun-win32/dxcore": "2.0.1", "@bun-win32/dxgi": "2.0.1", "@bun-win32/dxva2": "2.0.1", "@bun-win32/firewallapi": "2.0.1", "@bun-win32/fltlib": "2.0.1", "@bun-win32/fveapi": "2.0.1", "@bun-win32/fwpuclnt": "2.0.1", "@bun-win32/gameinput": "2.0.1", "@bun-win32/gdi32": "2.0.1", "@bun-win32/gdiplus": "2.0.1", "@bun-win32/glu32": "2.0.1", "@bun-win32/gpu": "2.0.1", "@bun-win32/hid": "2.0.1", "@bun-win32/httpapi": "2.0.1", "@bun-win32/iphlpapi": "2.0.1", "@bun-win32/kernel32": "2.0.1", "@bun-win32/ktmw32": "2.0.1", "@bun-win32/magnification": "2.0.1", "@bun-win32/mf": "2.0.1", "@bun-win32/mfplat": "2.0.1", "@bun-win32/mfreadwrite": "2.0.1", "@bun-win32/mi": "2.0.1", "@bun-win32/mmdevapi": "2.0.1", "@bun-win32/mpr": "2.0.1", "@bun-win32/mscms": "2.0.1", "@bun-win32/msi": "2.0.1", "@bun-win32/ncrypt": "2.0.1", "@bun-win32/netapi32": "2.0.1", "@bun-win32/normaliz": "2.0.1", "@bun-win32/ntdll": "2.0.1", "@bun-win32/ntdsapi": "2.0.1", "@bun-win32/ole32": "2.0.1", "@bun-win32/oleacc": "2.0.1", "@bun-win32/oleaut32": "2.0.1", "@bun-win32/opengl32": "2.0.1", "@bun-win32/pdh": "2.0.1", "@bun-win32/powrprof": "2.0.1", "@bun-win32/prntvpt": "2.0.1", "@bun-win32/propsys": "2.0.1", "@bun-win32/psapi": "3.0.1", "@bun-win32/quartz": "2.0.1", "@bun-win32/rasapi32": "2.0.1", "@bun-win32/rpcrt4": "2.0.1", "@bun-win32/rstrtmgr": "2.0.1", "@bun-win32/secur32": "2.0.1", "@bun-win32/sensapi": "2.0.1", "@bun-win32/setupapi": "2.0.1", "@bun-win32/shcore": "2.0.1", "@bun-win32/shell32": "2.0.1", "@bun-win32/shlwapi": "2.0.1", "@bun-win32/srclient": "2.0.1", "@bun-win32/sspicli": "2.0.1", "@bun-win32/taskschd": "2.0.1", "@bun-win32/tbs": "2.0.1", "@bun-win32/tdh": "2.0.1", "@bun-win32/terminal": "2.0.1", "@bun-win32/uiautomationcore": "2.0.1", "@bun-win32/user32": "4.0.1", "@bun-win32/userenv": "2.0.1", "@bun-win32/uxtheme": "2.0.1", "@bun-win32/version": "2.0.1", "@bun-win32/virtdisk": "2.0.1", "@bun-win32/vssapi": "2.0.1", "@bun-win32/webauthn": "2.0.1", "@bun-win32/wer": "2.0.1", "@bun-win32/wevtapi": "2.0.1", "@bun-win32/wimgapi": "2.0.1", "@bun-win32/windowsaccessbridge-64": "2.0.1", "@bun-win32/windowscodecs": "2.0.1", "@bun-win32/winhttp": "2.0.1", "@bun-win32/wininet": "2.0.1", "@bun-win32/winmm": "2.0.1", "@bun-win32/winscard": "2.0.1", "@bun-win32/winspool": "2.0.1", "@bun-win32/wintrust": "2.0.1", "@bun-win32/winusb": "2.0.1", "@bun-win32/wlanapi": "2.0.1", "@bun-win32/wldap32": "2.0.1", "@bun-win32/ws2_32": "2.0.1", "@bun-win32/wscapi": "2.0.1", "@bun-win32/wtsapi32": "2.0.1", "@bun-win32/wuapi": "2.0.1", "@bun-win32/xaudio2_9": "2.0.1", "@bun-win32/xinput1_4": "2.0.1", "@bun-win32/xinput9_1_0": "2.0.1", "pngjs": "^7.0.0" }, "peerDependencies": { "typescript": "^5" } }, "sha512-PWaoAr6z03h39j71kURetED8RD9CSa08Ix2J44HBEvvj3lMI+TTnpUNQRGY/j/9awGJW7EB9eFzLekkul1o/sA=="],
+    "@bun-win32/all": ["@bun-win32/all@3.0.0", "", { "dependencies": { "@bun-win32/activeds": "2.0.1", "@bun-win32/advapi32": "3.0.0", "@bun-win32/amsi": "2.0.1", "@bun-win32/avifil32": "2.0.2", "@bun-win32/avrt": "2.0.1", "@bun-win32/bcrypt": "2.0.2", "@bun-win32/bluetoothapis": "2.0.1", "@bun-win32/cabinet": "2.0.2", "@bun-win32/cfgmgr32": "2.0.2", "@bun-win32/cldapi": "2.0.2", "@bun-win32/clfsw32": "2.0.2", "@bun-win32/clusapi": "2.0.2", "@bun-win32/combase": "2.0.1", "@bun-win32/comctl32": "2.0.2", "@bun-win32/comdlg32": "2.0.2", "@bun-win32/core": "2.0.1", "@bun-win32/credui": "2.0.1", "@bun-win32/crypt32": "3.0.0", "@bun-win32/d2d1": "2.0.1", "@bun-win32/d3d11": "2.0.2", "@bun-win32/d3d12": "2.0.1", "@bun-win32/d3dcompiler_47": "2.0.1", "@bun-win32/dbghelp": "2.0.2", "@bun-win32/dcomp": "2.0.1", "@bun-win32/dinput8": "2.0.2", "@bun-win32/directml": "2.0.1", "@bun-win32/dismapi": "2.0.2", "@bun-win32/dnsapi": "3.0.0", "@bun-win32/dsound": "2.0.2", "@bun-win32/dwmapi": "2.0.2", "@bun-win32/dwrite": "2.0.1", "@bun-win32/dxcore": "2.0.1", "@bun-win32/dxgi": "2.0.1", "@bun-win32/dxva2": "2.0.1", "@bun-win32/firewallapi": "2.0.1", "@bun-win32/fltlib": "2.0.2", "@bun-win32/fveapi": "2.0.2", "@bun-win32/fwpuclnt": "2.0.2", "@bun-win32/gameinput": "2.0.1", "@bun-win32/gdi32": "3.0.0", "@bun-win32/gdiplus": "3.0.0", "@bun-win32/glu32": "2.0.2", "@bun-win32/gpu": "2.0.2", "@bun-win32/hid": "2.0.2", "@bun-win32/httpapi": "2.0.2", "@bun-win32/iphlpapi": "2.0.2", "@bun-win32/kernel32": "3.0.0", "@bun-win32/ktmw32": "2.0.2", "@bun-win32/magnification": "2.0.1", "@bun-win32/mf": "2.1.0", "@bun-win32/mfplat": "3.0.0", "@bun-win32/mfreadwrite": "2.0.1", "@bun-win32/mi": "2.0.1", "@bun-win32/mmdevapi": "2.0.1", "@bun-win32/mpr": "2.0.2", "@bun-win32/mscms": "2.0.2", "@bun-win32/msi": "3.0.0", "@bun-win32/ncrypt": "2.0.1", "@bun-win32/netapi32": "2.0.2", "@bun-win32/netdiag": "2.0.2", "@bun-win32/normaliz": "2.0.1", "@bun-win32/ntdll": "3.0.0", "@bun-win32/ntdsapi": "2.0.2", "@bun-win32/ole32": "2.0.2", "@bun-win32/oleacc": "2.0.1", "@bun-win32/oleaut32": "2.0.2", "@bun-win32/opengl32": "2.0.2", "@bun-win32/pdh": "2.0.2", "@bun-win32/powrprof": "2.0.2", "@bun-win32/prntvpt": "2.0.1", "@bun-win32/propsys": "2.0.2", "@bun-win32/psapi": "3.0.2", "@bun-win32/quartz": "2.0.1", "@bun-win32/rasapi32": "2.0.2", "@bun-win32/rpcrt4": "3.0.0", "@bun-win32/rstrtmgr": "2.0.1", "@bun-win32/secur32": "3.0.0", "@bun-win32/sensapi": "2.0.1", "@bun-win32/setupapi": "2.1.0", "@bun-win32/shcore": "2.0.2", "@bun-win32/shell32": "3.0.0", "@bun-win32/shlwapi": "3.0.0", "@bun-win32/srclient": "2.0.1", "@bun-win32/sspicli": "3.0.0", "@bun-win32/taskschd": "2.0.1", "@bun-win32/tbs": "2.0.2", "@bun-win32/tdh": "2.0.1", "@bun-win32/terminal": "2.0.2", "@bun-win32/uiautomationcore": "2.0.1", "@bun-win32/user32": "5.0.0", "@bun-win32/userenv": "2.0.2", "@bun-win32/uxtheme": "2.0.1", "@bun-win32/version": "2.0.2", "@bun-win32/virtdisk": "2.0.2", "@bun-win32/vssapi": "2.0.2", "@bun-win32/webauthn": "2.0.1", "@bun-win32/wer": "2.0.2", "@bun-win32/wevtapi": "2.0.2", "@bun-win32/wimgapi": "2.0.2", "@bun-win32/windowsaccessbridge-64": "2.0.1", "@bun-win32/windowscodecs": "3.0.0", "@bun-win32/winhttp": "3.0.0", "@bun-win32/wininet": "3.0.0", "@bun-win32/winmm": "2.0.2", "@bun-win32/winscard": "2.0.2", "@bun-win32/winspool": "2.0.2", "@bun-win32/wintrust": "2.0.2", "@bun-win32/winusb": "2.0.2", "@bun-win32/wlanapi": "2.0.1", "@bun-win32/wldap32": "2.0.2", "@bun-win32/ws2_32": "2.0.2", "@bun-win32/wscapi": "2.0.2", "@bun-win32/wtsapi32": "2.0.2", "@bun-win32/wuapi": "2.0.1", "@bun-win32/xaudio2_9": "2.0.2", "@bun-win32/xinput1_4": "2.0.2", "@bun-win32/xinput9_1_0": "2.0.1", "pngjs": "^7.0.0" }, "peerDependencies": { "typescript": "^5" } }, "sha512-iO6ruE2JY/+DJI6HzuhiIe6V2CcpaYkKxkSlzIisR/CAzjzpaT1lr8ePE2lVRXFDDR/l8o46KWOCQ62fnA9apQ=="],
 
     "@bun-win32/amsi": ["@bun-win32/amsi@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-0V3A74yRqbtteJSLJA6nFVBSpoAaaGYJ5PqQSOYthaoKIGrxS/bOqIqscQ8kWtmD2vUKT4LJAWCP8QD3VluG5w=="],
 
-    "@bun-win32/avifil32": ["@bun-win32/avifil32@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-DlmjJhDfTJaTQzy6ePwirA1iGzIkZ7eC9Z9myVJUZ5oLdYFo2wH6umH0qbQDJCcTRkp3tfai97scBBuz7pBvkQ=="],
+    "@bun-win32/avifil32": ["@bun-win32/avifil32@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-vgVpcxoul9teHZj1BooBbReE/P83x1IoekSZiWmAb87ZlF0001wi9oa5+SHrLI3e0QLkL2OJr1zXvjO4yRDUuA=="],
 
     "@bun-win32/avrt": ["@bun-win32/avrt@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-epiAElLcN/lq88ttsoNukFy1kHxNx3aCA6OBegUMkv7yd6wt+mcSOcv3J8G8istaYCgnuETZH9UTTZKz/m0+VA=="],
 
-    "@bun-win32/bcrypt": ["@bun-win32/bcrypt@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-uN915XfJrqSv9K2Xtun5bHSHWe/3OEBmiqckoMhBNlcUU2IGll6IqLHCiKKCIJWwtc+J0pL39Y+aAlso9emU9A=="],
+    "@bun-win32/bcrypt": ["@bun-win32/bcrypt@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-mUYhfyqe+jVnbuR7KZIhggLPuk8aolCwodmp3fbMS5F8TDetC9eITt+vX58rfqVzAdfxXni5VOsUyC68NsJhfg=="],
 
     "@bun-win32/bluetoothapis": ["@bun-win32/bluetoothapis@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-E5wTEXGOiZPgRhG42jKFAawUjnzGgCfT1Z1HmdThGcaL5qn6IiW/obLeYKWb6KzdV/OWFC6EwChB1EO6kGB0sw=="],
 
-    "@bun-win32/cabinet": ["@bun-win32/cabinet@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-tgpn/DuUb6M9giYNfKwFOlzVOlS+i/049TmsvrEUV7DkH6SxMfoTC5r4RvU9VYw4YBkwNyKb/j8dm+x6oNDrsQ=="],
+    "@bun-win32/cabinet": ["@bun-win32/cabinet@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-guI+rf2gnnNH1hbFSs5COhYTu3cfwnHQWQol3l4YQWbFxqSDYx1Lbmv0z7iHi3RftzNoXGew64TTmbJ1jP0Naw=="],
 
-    "@bun-win32/cfgmgr32": ["@bun-win32/cfgmgr32@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-g4otIS2En16bebeg8PyvrTldj/5HDB3TrJ/5nycwXiN3OkRBsBLrmKRa8yHQ+oJ0sOxtonJ8C3vAnT1+UycNjA=="],
+    "@bun-win32/cfgmgr32": ["@bun-win32/cfgmgr32@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-AkWhN0RYOItsFABqnPnBHftIlRx+TAnZ1DHdNkXsaafsREIWts3IbZFzbW6n9U2WYCYygo6PXeVJMkyJ4oYEmw=="],
 
-    "@bun-win32/cldapi": ["@bun-win32/cldapi@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-rU8Vyi/k6FjqQaRLbcqqQKwfhjQ5qRRhDTa+sP72REYnzowuNc15+JZ5R7how98tEl85FmXqp7vpAPK+jMDm1Q=="],
+    "@bun-win32/cldapi": ["@bun-win32/cldapi@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-o8k9IP1pFalI7QyVGxe0Z7LrbNtASWpUMcZ+Hc4HODsLaKZe3xHf1Q4UcCQjF9HjBff06/7jrYyOOIQmmwhRXQ=="],
 
-    "@bun-win32/clfsw32": ["@bun-win32/clfsw32@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-D52VrkRz6lgDlqeIXGIJk7HTuJFyvTRu7K+FC7XNdfP5scNScj8a9DXC9eDzqHwO4uvT3gy41X3wY2eTHBz4Jw=="],
+    "@bun-win32/clfsw32": ["@bun-win32/clfsw32@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-jbaQgGp8f8/V7VC/+mLu2SykT2d4iyi6DZ912n21rZkXv8wbnuM9Lg3K8OeKw0ToauDiVVzLPzr4r9T3Qj9CUA=="],
 
-    "@bun-win32/clusapi": ["@bun-win32/clusapi@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-McZ0dZuzU32iPA/WENoizxmbwj1Fi9yesIQMYcnbgWsWQfXeKo+EQkNQlk/JLpAzBh0H2/twbYPW7iRjHW+NUw=="],
+    "@bun-win32/clusapi": ["@bun-win32/clusapi@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-oc4HcB8bhv+J6fT8f5YpgLPiW5Ca424BPtSP2i4fe+6243Oe2BLS69vKv3fNo5mCjoVz2tdmEs/JraQ5oeDkJQ=="],
 
     "@bun-win32/combase": ["@bun-win32/combase@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-feNkBwgGouNnbOwKN1VmEyvJvvNz69ZMxQc7JExl7fGHFQOmAdNa8Oubqr2I8T5KGDzJRc5fQvj+PZ1xo8QKHQ=="],
 
-    "@bun-win32/comctl32": ["@bun-win32/comctl32@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-RUTu07TAaswSSbRRLtlufcPmYGuYNsHU3u620mDV85yNL5NFVwsENlS9AbuWiiHxllG79rerdOXwI0Vf/QKIrQ=="],
+    "@bun-win32/comctl32": ["@bun-win32/comctl32@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-CF2Q5+TxRRE0ADQafSIyqhGewpeKuC50hBeASNLQRRxjqglaavUXJDYFfWn5al+1IZ7JA55NRi/n2TwpKyvGVQ=="],
 
-    "@bun-win32/comdlg32": ["@bun-win32/comdlg32@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-d8IuklPk4FP/6N+Ve5hJCj242nDphu7doW9csdhwWNbuFit1ghckMFmvCPovJsghL2l18ZjbXlfHHhOwDLQLnA=="],
+    "@bun-win32/comdlg32": ["@bun-win32/comdlg32@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-OOlvIfzEyGJZXolo/+vYWb1N+1fkma434DtnLWmR5EJTOW62hOEz7ihYSsyqDGGwqgmTGX/pzBthJD7buIfKLQ=="],
 
     "@bun-win32/core": ["@bun-win32/core@2.0.1", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-3xqC3LKrQNOXvvBWFi/CPdS45JllJad6VpJqP/GWdFMhwEe2GlMTV7qnrTRC22fz6J2ycGzxyA/A7Qwf5gKBFw=="],
 
     "@bun-win32/credui": ["@bun-win32/credui@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-N3FjC6VKIkwF2l1+6ZZWc1CCUHCHNEpnUQgt5jlSCW3k/flgADcMpRAdYPNHtxK4vtnYkixvZnAi1Hld0DU65Q=="],
 
-    "@bun-win32/crypt32": ["@bun-win32/crypt32@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-721yuox9+izD6AkUR+QWq1wzIfQ9joZxh1H7KoghCNyNCqN4wDUJA3raNBG/WjapJ8QzH8PJm7+xBz9flED+pA=="],
+    "@bun-win32/crypt32": ["@bun-win32/crypt32@3.0.0", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-Sirk4ZMWKbUFupTb6iEJb8zE2BBk6Eg4dS1d5L+sVgHAJ2WggcbRzK5hDHUUDf+0LgieCGoNnaxAPR/73sPV7g=="],
 
     "@bun-win32/d2d1": ["@bun-win32/d2d1@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-/zicV5g16n/YLK++VOEBmmgc+zYtgIpIdNIKp38haKaMtwjIcecgNG/7N7snCgmtVCxFVWtG2GYQZ6LgpU9Nxw=="],
 
-    "@bun-win32/d3d11": ["@bun-win32/d3d11@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-BOzSdjJSeGcIAmt89oNXTKSfhaRxF2/nACGwFMvO1brmvthhkQMAiXK3tSfqwIMP6ruOt6grq1gCpRq9uSXXYA=="],
+    "@bun-win32/d3d11": ["@bun-win32/d3d11@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-BuWhzkHW3a2KF9dexU1529XaSzFKnbU/HbZTWWS5NGWjvDqbjn5xOUAmeTORForJBxZ3YrRHj3RLvGO01pWpWg=="],
 
     "@bun-win32/d3d12": ["@bun-win32/d3d12@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-jPrsEJ9l/bqpCng1+EMgvP4r2PxZyh0h3Zx+wmZHcyAYSmXLlnbE1dYu4oHyy0Y5Mx/DdjapHrIRnjtCQpNAkA=="],
 
     "@bun-win32/d3dcompiler_47": ["@bun-win32/d3dcompiler_47@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-sL+CjWQBRaQgb4JuBDKXM5cMQgkY/8p+c2gofRQmuHZAIRpwt/lLaG8UVfI112YbqKzU8xdboRpigy/JdfWw0Q=="],
 
-    "@bun-win32/dbghelp": ["@bun-win32/dbghelp@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-ESeKh7T04HvVVD826wpUwlEWrDEuKqkuwzne7fMBzEDK5HqJwzNBEJ0vFX9wpL7ZE7Og6cIl1y/By+YTMunLyQ=="],
+    "@bun-win32/dbghelp": ["@bun-win32/dbghelp@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-s5UAr3mIA4axXf+dmfLJkbD15iM8KHUYPYVlmfIb35h5aoupejShw0rwwf3suMK68PiJ78OttG6uW/j3sq0bRQ=="],
 
     "@bun-win32/dcomp": ["@bun-win32/dcomp@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-jErZdhW2Zp0JF2h9wlv2GUmDv4fhJ1xImvQVAMRRcoecPQCuO4//P3JPooIUNlk/lV5ZxyeH22GHSWa8Y3QIpQ=="],
 
-    "@bun-win32/dinput8": ["@bun-win32/dinput8@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-t+M9/bhwwe9woXTO1oD5vkwcQnHebdBJTSZYbD5EwR+2VgnDJL5B8Dqqte39HkNUePyDlFwoSuMHFxlXh5akGw=="],
+    "@bun-win32/dinput8": ["@bun-win32/dinput8@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-iyZML8SNwp1rVAqn/AHLFuw9GDdKlXrIF6QidKxylv3aYryCI6OthsHFy99j+U8kdIVkoBh0yajRCDhTCc01UA=="],
 
     "@bun-win32/directml": ["@bun-win32/directml@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-yF/VefhfoD1EQ3TOwYzezCgWz0nj+H6JSGwW8Y847bc09rsoZCi3A0ZEByJnuAF0e8/lhmsn8d1e0TWK0FoZWw=="],
 
-    "@bun-win32/dismapi": ["@bun-win32/dismapi@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-Di/dSttrCVkjlIRo1gFBd/4RzHTxnItfoPxp8rYUW1L7LzONrg4090HUgfSgaQWpJwLVf3eGuSqlgjpjy4K5fA=="],
+    "@bun-win32/dismapi": ["@bun-win32/dismapi@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-ad5bOJZDnQagUquFbUB4qjzFwXixvvh/VSzuRum4c5KaE+UK8Dd6rmBapl/gTdO0MwMWT9rDZTWaXqy+mwUvRw=="],
 
-    "@bun-win32/dnsapi": ["@bun-win32/dnsapi@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-415i53KrvkHx69hs6U879MzTKzeDLlk5swX3jf7p1vXXCaIKaiijKiPsN4hdvjMOs2ntCpnq/gHlzhsdduLKCg=="],
+    "@bun-win32/dnsapi": ["@bun-win32/dnsapi@3.0.0", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-GQQREWeDy1/3qLea/ygMa/8vZN91yuKjRz6+uu2N7jI2//jS3+KJ1K0+aqXpk7OuLEhttxZEEeR6zgyr5owMxg=="],
 
-    "@bun-win32/dsound": ["@bun-win32/dsound@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-1eJWRAXoP0T4IEtSqRMvp21q7y4JO6dSQt/UaYT79qy5q1X7t3I0LQUvM9KW1g/UzTy8R0YjqzkE7Rr5GYkbJA=="],
+    "@bun-win32/dsound": ["@bun-win32/dsound@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-LerDwVdtZsdT1pBcaZxDMEpSzDuLEpWp/OWKef6Ewhwz3eDYeCdHe0JkfeGVpD0Hhvc6dS5B6II+l+2kh6J1zA=="],
 
-    "@bun-win32/dwmapi": ["@bun-win32/dwmapi@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-ASgU+SJ0rdLpDPfH82V5dtml/2+bUZ9WZPwrIwHYCeJY3lVvzvBYbTFxcwNcFfil9wYezP7KwU3CDN1zb5Yldw=="],
+    "@bun-win32/dwmapi": ["@bun-win32/dwmapi@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-haiRrAn9M2z12DR1MDWXLVKUing0FtydFjTWOXJmIqEujDOGhjl0vyyHgdL+NOz5WWeKYWVrZKBgQOwjsUfdZA=="],
 
     "@bun-win32/dwrite": ["@bun-win32/dwrite@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-YDI4jg7zBKrXj4YZ+QuJds+PjSccIH22fo+appI4e6p7LrSFRSthRTrcvbtGkccsqpNV4mJN16C+EZdQKFPY+w=="],
 
@@ -173,167 +112,169 @@
 
     "@bun-win32/firewallapi": ["@bun-win32/firewallapi@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-5lojJN2nsaPDgNC+3efZixLJ0x2yes8B6STPnW94nJenNSjkM08aCLT7J7/7ZwLlb6TWnyWRjwzuf+BDtT8keA=="],
 
-    "@bun-win32/fltlib": ["@bun-win32/fltlib@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-c1mudQ8MGERPhyMZI2IQqlQRcpliiOWZcySHbGZmF9LlFRjJnczqQczcAoZ+XbvUzRpr50QLLM5b10/W2M+rfw=="],
+    "@bun-win32/fltlib": ["@bun-win32/fltlib@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-gJjKA2A8Y/qBvv+Q5+sDg8fU18VyC0dyrlaYsLRH1cMddDZanhuZfzfP3t7xgVUpfcZ+k3WWAYKcMCzJ/YMelA=="],
 
-    "@bun-win32/fveapi": ["@bun-win32/fveapi@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-I7oXN8BSppVca6nqqBu0/sxDZjKXeqDDGQoHafCbl12KlG+yM5zOEIFw3E94LYDtSuNgp1EHKfibzejhHLQqaA=="],
+    "@bun-win32/fveapi": ["@bun-win32/fveapi@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-gefXujUwY0vCjsLKIWdE2Urn5UlcwYLDUpBQkITAcMFEOEvNuO2IIJX897Efs+ufllOds85P4rTgkk0f9FXFIA=="],
 
-    "@bun-win32/fwpuclnt": ["@bun-win32/fwpuclnt@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-YgcbsmCLJr4lPOmizHr2YE6boSJSnXAzF49IckAh4Jz8LOXgbPi9iaWPIkYmcfOYKA4eFnumnlNUuVpoSpBRDQ=="],
+    "@bun-win32/fwpuclnt": ["@bun-win32/fwpuclnt@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-4wiDxCi5gjGGLbnI4zUTV7Fy+wOQOVSz7drF1c1z5zt3D99jQ1jZXTlskk7SG8A3VnWcGR4uLoEh//5kp/Vqww=="],
 
     "@bun-win32/gameinput": ["@bun-win32/gameinput@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-a/wThHiF/poCf9JE/yztMTx8jbDB+vEh1LzDVHcHtUYWpPjr0kN1YrHujbv1sLVqRrRzXxL7rHRWNNNQ4jyiew=="],
 
-    "@bun-win32/gdi32": ["@bun-win32/gdi32@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-9TLfOlVFmfXMa379qaR0dds6XN9lge0ByllKLDtlLagz37h1Dlje6p9jgdThFVUDBG2jdSdoeUojoi0d12/bCw=="],
+    "@bun-win32/gdi32": ["@bun-win32/gdi32@3.0.0", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-WvJiNlCzNKn95NClL1GaWxd1N/B4vlPNrE/I/iOVoIgxnGVWKDyly0NdLosOx96v+awK2WRCDW1VRGD/TZHW7Q=="],
 
-    "@bun-win32/gdiplus": ["@bun-win32/gdiplus@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-S3W/NLwnCYoVIfr35TufAsOKhoIDAlvfs0FcURwdwtP2HA+OK6DakdIRmuviHfrn/c1zYaKHOryGxbsDYQLc7Q=="],
+    "@bun-win32/gdiplus": ["@bun-win32/gdiplus@3.0.0", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-rd0Hl1cuvH1nejLOAUAfQEnFPkdk6opPiiXMYGODRf1TSehWIJYg1ht3kje4QAwsS/2tC4/tkB7VX87zoqhIxw=="],
 
-    "@bun-win32/glu32": ["@bun-win32/glu32@1.0.12", "", { "dependencies": { "@bun-win32/core": "1.1.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-+c96X6xUP9r9EA3BCoQ6eEUU5v7vMWVb6kTXc3LRWQVstCCe70JlqeQvQ7BnGFoIs+XgirgoWKacmR88wffO9g=="],
+    "@bun-win32/glu32": ["@bun-win32/glu32@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-3WpUxAY8LDqc45m611zZn8aiPGhtpeF8GpeAkV7tC12z5hJt/zDK/8AzZyN8Bg+Af39gaqi7/bt3+cO6AvvczA=="],
 
-    "@bun-win32/gpu": ["@bun-win32/gpu@1.2.0", "", { "dependencies": { "@bun-win32/core": "1.1.3", "@bun-win32/d3d11": "1.0.0", "@bun-win32/d3dcompiler_47": "1.0.0", "@bun-win32/dxgi": "1.0.0", "@bun-win32/user32": "3.0.21" }, "peerDependencies": { "typescript": "^5" } }, "sha512-on5veUjV1V+y1cSf3kb6K9eXugqzIXmBAceuMxv/uxkmAKtuAF1Xv/KOGkOxr+DfeFcV0KND6etQR+pfIEW7xg=="],
+    "@bun-win32/gpu": ["@bun-win32/gpu@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1", "@bun-win32/d3d11": "2.0.2", "@bun-win32/d3dcompiler_47": "2.0.1", "@bun-win32/dxgi": "2.0.1", "@bun-win32/user32": "5.0.0" }, "peerDependencies": { "typescript": "^5" } }, "sha512-Gns/dpZR5mSznZi+6z1aEnnZ5Rk8fmjUs2KC51Z2ghzqTlVQfi+WTQbsWBjprrEfCbIS6REZhUyj0toxKrxygg=="],
 
-    "@bun-win32/hid": ["@bun-win32/hid@1.0.3", "", { "dependencies": { "@bun-win32/core": "1.1.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-J99jlLEY2+DXShJPUFQ1RW/mShijVNdfx5CyjfB/cTrdRRKISJdgbbruluu8k8RW2Nnz2/tV9Cqph8BvQlA5ZA=="],
+    "@bun-win32/hid": ["@bun-win32/hid@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-hDqAN7vpBbe4RxPIwgXsEbGTnHAFo/NXuUJ8Xt6gCM/XMJ0/cz3/xbu1XkMwfzEU3KImvwtyJxVXMPJ995FeHQ=="],
 
-    "@bun-win32/httpapi": ["@bun-win32/httpapi@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-iAiu9TbdWbRHI7DEJQSCTDZcEzo9r5mmw0Z4DYRn2RKfqfmasYkUEGQ8jdgJOHYbxKdWIBa2AzBuJFJwwMx7QQ=="],
+    "@bun-win32/httpapi": ["@bun-win32/httpapi@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-K/mXdjuij3e+ffNfYTEnycrs7PKf1suo1SWY/pH9kCFupYM6vuSAKxfPLStwjzOx3MXAh2fm2i1xj34AnNr7ag=="],
 
-    "@bun-win32/iphlpapi": ["@bun-win32/iphlpapi@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-odod+qo1KBwAIwjUwlRAQGJA7WWRFyKQy1cy02ya1UtM4k3nJZzAFTxzMlp1dRwPH5bfUbfUuRm9dXzQ9YgEPw=="],
+    "@bun-win32/iphlpapi": ["@bun-win32/iphlpapi@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-CsFxCPoFrPRIlWAfJSl/iF5imPvGNNHQlKkEWEndSXn/zfLIGnh+BXGKpeV14cXaU+wEimV2Gm1R81nOGHZvbg=="],
 
-    "@bun-win32/kernel32": ["@bun-win32/kernel32@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-rh5E7yEqWgTiS4gh0WEhJZEzc3rhDcLpCJukY3H8SRYLcQI8kv4QVC1ECZmh09/zCa4vKueM7BR8ijCcLInO+A=="],
+    "@bun-win32/kernel32": ["@bun-win32/kernel32@3.0.0", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-vbIVl7I+cdQ/l/zRxJHAsCbjgtQsX0TRbX0uGkgceze9CO2HCiqA1xsFqh44eU6cq9E5cZc3hUiUdR16GqSYrg=="],
 
-    "@bun-win32/ktmw32": ["@bun-win32/ktmw32@1.0.1", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-IZ15u0hgYnRyXuC+Y4sdQER6CQUTNGrRKZFr8n6n12/Bvf1QR5OrV7rQTmPwDTzh8t9W7Lq/XfR2eFA/2en3Wg=="],
+    "@bun-win32/ktmw32": ["@bun-win32/ktmw32@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-Yeda0EdYNg0UurXtnMunq4Lzh/IJarHplzhrpmxPUSumJ56n9wTr1BSmwcPOeuyBY/nEgQg/ltQfwCc5n2HSxg=="],
 
-    "@bun-win32/magnification": ["@bun-win32/magnification@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-0oxIbhtKehDmgNlHP2TrH8Mrrjrj7XXHd4kDI1Q01BRzvFjAUnBUQDVBxdMBSCPWkoV/0QoMWrBdt+208VyVIA=="],
+    "@bun-win32/magnification": ["@bun-win32/magnification@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-RKW53Y73zFBkBCvFIBSm1SGiM5onDjdo23UVT4I4h2DZaYTdnNjPpXFVzby7e+z8+0PvH0EhtUd5B6YdhccKXQ=="],
 
-    "@bun-win32/mf": ["@bun-win32/mf@1.0.1", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-+8EQ0XhLiqquIUP2Hlx6ibsXVdmKIdtkzuKaIl3xDJqEorDBG6mQuxDzFBnlxRm2OFFm4u0RDtZ9qjps8vbsTg=="],
+    "@bun-win32/mf": ["@bun-win32/mf@2.1.0", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-3r8JK9193P4bf8GqFk9+heGx40Gwn7N/PAak4CaGqXM5wc+8MpV1PtoJJTX0UxQhWVDqfaznmRaLbuFCQWqchA=="],
 
-    "@bun-win32/mfplat": ["@bun-win32/mfplat@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-JZAxNB6Cs5Q26rx/iRiyivW5d66oArrxAsUt3GpZA4elVCJHUMIGqeqZwR/pqOolhLGV2Glsm7y74+OGzaUQ7w=="],
+    "@bun-win32/mfplat": ["@bun-win32/mfplat@3.0.0", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-h1qxTqhEDGAwt82QT47FZ7nAgdHsv1wWCt0W04q9dVkmVqrATQn/vxS5WF8tfVwKizkIQ/knJ7uIpniUemh/yg=="],
 
-    "@bun-win32/mfreadwrite": ["@bun-win32/mfreadwrite@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-nDOpCAJrs6kmzheK2HpU0w0iGoMF6Dl8ORC6CijbDcHTZyvhfqsWpnMbcSQ/eBnLuHQFoYPfyjmr9zyhk/f5dw=="],
+    "@bun-win32/mfreadwrite": ["@bun-win32/mfreadwrite@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-8J1RwvVZKsx4hTQWivU57MFrNguHHBOPbO8WLCAmv9KdfI2asyxidlYLM39uUE32zL2uMp9wiD+toBBgaUUHGw=="],
 
-    "@bun-win32/mi": ["@bun-win32/mi@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-HuE1KLSR/lmph85YqxYE1pNNrdMnEmXaHkYm5ulHcVEO8JkjClAn3HjjjPv56BBK+16co+9bT1fImS26/KQ+xg=="],
+    "@bun-win32/mi": ["@bun-win32/mi@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-aCoDYMwjj0pyXNV3Pk5QCpBs4HPzfM2mi9dDmrmqo+eKiKg96K49p2ysekit80OHnKA1Zkrxk18FG7vT6IW6tA=="],
 
-    "@bun-win32/mmdevapi": ["@bun-win32/mmdevapi@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-474Af8zffX1pJpZOQt3dGuwBE1sJByacDIU3MP362exR6Rr+07brY7PlFFtJIEEnHkzCAIZuJBjVGUpb67QVVA=="],
+    "@bun-win32/mmdevapi": ["@bun-win32/mmdevapi@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-SYcM3EpBRgwOZOVaqAxsAL51eBxsHCy70rVYREvjepYOmsfCy587EBrXcnrVFjT9UyBqZUp0U6mAQHyzoWveDg=="],
 
-    "@bun-win32/mpr": ["@bun-win32/mpr@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-aqt7/RHeypvuwCDce+bLnuRluYHSqjuE5RiBHCglw+y/z4NOVrBhVg9xZLLAmBuB4F0ynXwsi0/as8t7ktXYug=="],
+    "@bun-win32/mpr": ["@bun-win32/mpr@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-MefmJLAdGLzxEUZeoWpHrHN+eM6XIOMm419GvC4J6ENbREolbu9ENFwV5IEkUL2l2/KadnLeo6sDOXguXPNWoA=="],
 
-    "@bun-win32/mscms": ["@bun-win32/mscms@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-dgw4jh0XVd/Jx+BK+FqvKQeBTvA4T6v2JkPbLfnTTWp/GPexO4XOXeTesYvxvKaV6LGlw3p3EPsNXwEKtifA3g=="],
+    "@bun-win32/mscms": ["@bun-win32/mscms@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-Mbsrr4tnLdyR7TKpZOJxFXrvM0SyGhsLSF71MJ+eyLUwzL4MDgUdQr3IaYdccFRluxhgZuqxkqZlWtM+sDH63g=="],
 
-    "@bun-win32/msi": ["@bun-win32/msi@1.0.1", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-jamFbzJmqPAZxX8h4xOBzIbQ/KDWAUcqSBsL8bG79W2fi882Ql6usLYh2o553wSshqThzRESEob+VEK8xkVhoQ=="],
+    "@bun-win32/msi": ["@bun-win32/msi@3.0.0", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-ITdqRQ974npEFWJhBGHq2d4/o8LlagH6R7SL8voXtfqERsKoS2S3X3mVewVZCVQQU2nAUuXXgTVdNsI71hq5lA=="],
 
-    "@bun-win32/ncrypt": ["@bun-win32/ncrypt@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-Vda83qC8iuHsuQ5bN0lNMw9y18pkhvjQAewotBWsp9yNt0TaafT8kXm0lIK0v3zjSlXXFVedQsCnFLtSDIX0wA=="],
+    "@bun-win32/ncrypt": ["@bun-win32/ncrypt@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-R03caTmyGGTCek0V627PY5i8P+2+GDSESphhPrSxbIQth0TdIZ14pl8tW+jf+z8txMAav6K0AMJRim9FRyV8EQ=="],
 
-    "@bun-win32/netapi32": ["@bun-win32/netapi32@1.0.4", "", { "dependencies": { "@bun-win32/core": "1.1.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-tOA0z6f43RpsOgEspkuxeL0qKx7NYwEgHJGL0QMiVgz3LFbrJdXV5OjrkUYAjTkMH71LZyMsxGlDgPJlJWUN/Q=="],
+    "@bun-win32/netapi32": ["@bun-win32/netapi32@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-EiF45dsXObplBua5cDtHOkkckCu3QG2VXEzvMPakHtdZm1lgSm4sll1h2kmfxHFSP1C50IWUCGwmj1y9YJGK6g=="],
 
-    "@bun-win32/normaliz": ["@bun-win32/normaliz@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-/9+W0MkqtZ0Ml8Z7hJ5gwku5B5Sj4jp6SVwRTQyEypU5EWQC+6sOisJ1vZFNB/vtYcam6JOA4FAAwft2MTpWUA=="],
+    "@bun-win32/netdiag": ["@bun-win32/netdiag@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1", "@bun-win32/dnsapi": "3.0.0", "@bun-win32/iphlpapi": "2.0.2", "@bun-win32/kernel32": "3.0.0", "@bun-win32/wlanapi": "2.0.1", "@bun-win32/ws2_32": "2.0.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-wM/LnEYYK72oA/L7CRAa87ymSF50J8dOVekdSna5gRzeQG16eCPuPJ2bz9TmBoIqs53QO0LsGRBNO/VXlBZ9ow=="],
 
-    "@bun-win32/ntdll": ["@bun-win32/ntdll@1.0.7", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-XgVU3rBZhuFgfqjSetLoyzp8QsxXjD0HkkZwMPE+7s08hCqHAwMSJn5X0z6pgHfa4WeJcMhVUHD03Xnf7l6esQ=="],
+    "@bun-win32/normaliz": ["@bun-win32/normaliz@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-PY2DEkVh7hz8ygR+vlEsT6v3+LHLa8DLNKKVx3Ds1s244BT3Tdc91vmF97ru6MBudl9r5bSSm9atlAmpcm900A=="],
 
-    "@bun-win32/ntdsapi": ["@bun-win32/ntdsapi@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-62DPagftGsXG0rk+/bUW083sjxRkuB9Ng4RdgMLyfRk8rBo2myEEkekmoGftRG9Z4hS+Ti7shbyOJe+w/FuceQ=="],
+    "@bun-win32/ntdll": ["@bun-win32/ntdll@3.0.0", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-17OZjAg9xkG6EY3ZXdjMgTHjoO3MpJV66yeX/+gOcpzQLJbNpt60+vmedtZFqg5tmuRll7ZpUKczlJhilk8akA=="],
 
-    "@bun-win32/ole32": ["@bun-win32/ole32@1.0.1", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-lBE5SKYfspc267r6a9d2QxlfGoh9p7+OZKV2evEXt9l1sRTnNi5qiRve2rTXFF4Wdue7OILG1DTtyVo6nielvw=="],
+    "@bun-win32/ntdsapi": ["@bun-win32/ntdsapi@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-t5aSW6yB1RPpH0XN3FniQtQQk1ruSNFup4bZHCSEh+/6nocfnalIlRXwmqFO24dAbRojVtA9UyvYQlnWFgg8MA=="],
+
+    "@bun-win32/ole32": ["@bun-win32/ole32@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-a/Qzp0cE7KCLQJwMzjq0FRhYlyaWGqxcNjrt9vna/MPEDMuHW/w1I3VgJKBwVoto7SOECQbc0Z2ypvMCYg0a8g=="],
 
     "@bun-win32/oleacc": ["@bun-win32/oleacc@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-Uj/99JShbKwR65D+yp5SYA31F9k1u9sAvcM+7gtTS6IYRvTVrI98GKdw5YT4hyrwEGz8rFsdelewrgBCogwR2A=="],
 
-    "@bun-win32/oleaut32": ["@bun-win32/oleaut32@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-6sedxdbqmqc2SyA5Q6USG4qalTn1D+GXEnsCLuI17Izh7D3qE4wyH7t55ElBLjjS1LF28HBaqavbluV4g3wxOw=="],
+    "@bun-win32/oleaut32": ["@bun-win32/oleaut32@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-VfQO3wNjklvzGVJuYxZ7h/DFAEN1yZ3CfF//6Tw1dELJwuTYe9wSBrpj4uYEI0TKc36QiIeyHnUuZNKhIy69BQ=="],
 
-    "@bun-win32/opengl32": ["@bun-win32/opengl32@1.4.11", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-aKlpbPqsa77qLxhliju92xT73wlNpMZGxhXcI32clVMxrEdoliW8SzCAvgwBWGTCi5Q99FO375UYBZjPgmsALw=="],
+    "@bun-win32/opengl32": ["@bun-win32/opengl32@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-xl7VHbg5hFrwWG7RIZSCSWh4DV3SkaOdjSxlEGz1Ye1U2G3fF46wNxbQj6QDXdtuyMsGPXgWFOtWl9SkeuX9Uw=="],
 
-    "@bun-win32/pdh": ["@bun-win32/pdh@1.0.4", "", { "dependencies": { "@bun-win32/core": "1.1.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-xuR0Q2R3SoZtCSD0ii/wayWO0tU4LWmIK5tJ0pm3iuR7hWRb423QPOqkzaSv4pOQq1PlStLB788w8S0BKCz7CA=="],
+    "@bun-win32/pdh": ["@bun-win32/pdh@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-2oDx15d32+vXM220ATw/On6/wO42hXsWZ7NJ+0g13CYEBlpXORnIeztmwiKbr+MTLtu3/pqhwSoCS7MPanG+Hg=="],
 
-    "@bun-win32/powrprof": ["@bun-win32/powrprof@1.0.1", "", { "dependencies": { "@bun-win32/core": "1.1.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-dIMfVI7fQ62GJLBiw+now/5E1/PrhW7VHhyMICOAF1zyMf7sg6KrlGfd5b6FNLsEGxgiDEaQx0/BHrYVq7V3Ww=="],
+    "@bun-win32/powrprof": ["@bun-win32/powrprof@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-NEw4Cpibrm0NlWwt/TUQ1IDnXDV34PGvQafz6zce9R6gmr4tRpo3n4SyQ7gQ9PBfuDm0OVL7A92XWaJRTBbPDg=="],
 
-    "@bun-win32/prntvpt": ["@bun-win32/prntvpt@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-3BrGrq4iTUyyT83ybErVGp1cdQ4qH2mI/BNpwXoxPgRh0y1B32Ww1Wg4I0YjiCA2LBPMHWVUihJ62hsGejrkNQ=="],
+    "@bun-win32/prntvpt": ["@bun-win32/prntvpt@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-ezrpfWKJ48lYHo2moK37BSDa3xtFV/7YlksBV0qAYfmgam96Eg/TRMfoUaUMGlCg7is83+h6275URopfhSTFQQ=="],
 
-    "@bun-win32/propsys": ["@bun-win32/propsys@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-ErQ08qUx6SphwVzsXSw1yErTqMXLIOMwqJxyzOn98WR29CUIm0Ws20bhp43Let55KMLlAzdZ1heJWh9SOfGcjQ=="],
+    "@bun-win32/propsys": ["@bun-win32/propsys@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-HiMVzwfcCkBiDvMmbaFfrNOWKBlfBoRibDO0imm/b0kvXtGxp7pd6YT/8Z8odhNBV/EtxOgV5ULFvJ8asXpE5w=="],
 
-    "@bun-win32/psapi": ["@bun-win32/psapi@2.0.8", "", { "dependencies": { "@bun-win32/core": "1.1.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-6qdD3mjIpYsunvHD6yZJXFsnHv9RWNNe/CGIlDp/u1OHsKwoA+Og0XWRHXAEFE3IFmohFMq0TaXr69HHlfdTIQ=="],
+    "@bun-win32/psapi": ["@bun-win32/psapi@3.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-8NKnLI/F8/lgEQdhr3sFf5+CxDWzLgoPx1I0r1FeTmukfRZjeV+zDZB8vluhO5wHz63lYjvGoR2JB1dNfKaPtA=="],
 
-    "@bun-win32/quartz": ["@bun-win32/quartz@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-mzmjjwWUWoBPxXFIZIKKCiZq0Q8uxHRE+9Cc0fpvwWWMgN6XNpHLQ8WNQF2O9Fvy4xkr82y4OULzXs87siHSaA=="],
+    "@bun-win32/quartz": ["@bun-win32/quartz@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-Rry8s9RNT2SaaUTqizQFpKJf7QkkS/AMOnzs0UfUmKWH8c0QlpD+EeyBfGP874IhDRsUrJ/EO6fMAnGmdoaBwA=="],
 
-    "@bun-win32/rasapi32": ["@bun-win32/rasapi32@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-vkII6PZuLCz9LX62sG0cQLgWgYRFtH++ClVxDJ0gKbnA2d82AaXjC4yYnILPs3g2A1D8ayyeN7L5KF3MLaHS5A=="],
+    "@bun-win32/rasapi32": ["@bun-win32/rasapi32@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-tHi3aBQpm8Ykxhh4PLJ4i5BcA6zlnhUCyqJmfkrye/tIE/Fc5EEP8T3gkb/hf6HxaC4sqe4qnIeWr/n8rYkKDw=="],
 
-    "@bun-win32/rpcrt4": ["@bun-win32/rpcrt4@1.0.1", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-3EEz/unA9JcQMjUWScdwK8dD3kMUoWEiU+kNxvkIaBArTtHP/asnYCHB/TeIzxZ4a0jlSzYRi2Z6UzZ7gESdcQ=="],
+    "@bun-win32/rpcrt4": ["@bun-win32/rpcrt4@3.0.0", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-CuHgt8b0XdO0e1GoV0TFH1zdFXqMLfYphCHoncxFSScPtgvQFY1TgLNd10L6KktUpBEHE1j3DR3QUT12sxGdcA=="],
 
-    "@bun-win32/rstrtmgr": ["@bun-win32/rstrtmgr@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-WlvA4mxgpPaBgargO8zlghGMoB75z7/qqWjYCbDmt8lRN5YkMI4iFVSGuxFYMvaLy6BFTPrKCtLMpao8CXkJFA=="],
+    "@bun-win32/rstrtmgr": ["@bun-win32/rstrtmgr@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-csbXxyMFOFuamR7LlIv6uKedYNbf9Gls464ei2qXGM5pb3EyaUUWYopCoSPPEe/eZspSOVXfe+Trf0Cair0BJA=="],
 
-    "@bun-win32/secur32": ["@bun-win32/secur32@1.0.4", "", { "dependencies": { "@bun-win32/core": "1.1.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-Z98359ZGClEYzYoaG8hvT8lXm8c9Z3UTwKYAZKEN2Y/6kdi28UK5xhuJVeOkhB5kiDxSL/PMIhYSFjTeWqCqoQ=="],
+    "@bun-win32/secur32": ["@bun-win32/secur32@3.0.0", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-DDQiFzpOmIbFPgZZnanyKR7XFNfMvAQUW/poLTCnbVaUJmik0VqcjZTEsHRfenD8ACfTIY1w5cF0HLADSLsWgw=="],
 
-    "@bun-win32/sensapi": ["@bun-win32/sensapi@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-mirg/uHAz0WLq7/km62dO87lWAmdZ0x27PVripUiOSqqtW8q+2E/WrTYQdVgADeabox72BWRkXDHuGMNBcNfEg=="],
+    "@bun-win32/sensapi": ["@bun-win32/sensapi@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-d2W+xwpXqwHVUDo8XkaQSBaAhqRrjjIYguPFlMD2yWyP6079eQJDnGAq1Chn0WHfruL3uYjMyx5v3393IoZg0Q=="],
 
-    "@bun-win32/setupapi": ["@bun-win32/setupapi@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-VJ1GJ1bYWea+AF71kQhFAzWvtvvGf8zPK1AcF9rbqolIXqPnIiJMAg/LdZTvCIOWzQ1/HMv+O1pL43TF99Q0XQ=="],
+    "@bun-win32/setupapi": ["@bun-win32/setupapi@2.1.0", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-CSyCwYGS35fdr1ZnyOGZvI5E3cMF6hwfWD2j7UaNgMTxoU81glkp2I8Z56y9j+OmCsrIe/rAqP5Z0cX8zmuUhw=="],
 
-    "@bun-win32/shcore": ["@bun-win32/shcore@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-Vz9oZ0NylWfmJ8cE+2e+l91CahBR+Esfxs8g8IdjdbqbcjctuvPYl3Rz57BZXSnh6JIG4Ax8/rsMzga4lctblg=="],
+    "@bun-win32/shcore": ["@bun-win32/shcore@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-0zO0FaTB06UszBE2SMpAVFUiBo48SsK7dOgOx3V4Nvw5ev359s2OaTEfGJ44TLcr14l2nJ3nAjw33bgoguVw5g=="],
 
-    "@bun-win32/shell32": ["@bun-win32/shell32@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-O6X45fiUB+XDHfse4xCQx91RA08my3f7WfwHOtvBBVK8L+z0JCWHIdDRPhVu+sUqqsEZ+u9BrrdZwQm6JvDNYw=="],
+    "@bun-win32/shell32": ["@bun-win32/shell32@3.0.0", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-vscJtbj3L0/Pe5/AOLkWlSvduxILZ0qzcNhtucqX2zJMwXyf8UzQ72a9g+d/pqTG9k4cYDaeTh0ToQCpjbjq3A=="],
 
-    "@bun-win32/shlwapi": ["@bun-win32/shlwapi@1.0.10", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-4Q4NRhNTL8JrwH9x2LZjjvDxQTuy+P86SDVlWWV4dXHMCr9KC7gPdJUCRzV2IdHYTjKz/i3xf0sDMLzxuRSqIw=="],
+    "@bun-win32/shlwapi": ["@bun-win32/shlwapi@3.0.0", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-dEJ5iFugEcOiUJS8aqhYMhCPtMvG5YFUt7t7K+M9+c2MJNpKDoSVINaabBqcz2JTuNqpbXcvAg/AJtY0CncWdA=="],
 
-    "@bun-win32/srclient": ["@bun-win32/srclient@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-bOkD4st9sKA0L1IJ8Wk+9eRFMp223o6QnpCgs59tZJkyALtvCqv7L5EXV35O3Rlu2NPmDEewUhDNc9onAC1cOg=="],
+    "@bun-win32/srclient": ["@bun-win32/srclient@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-LWzMV3PUpBgrPh6PTUsEvwxliFv7yZDH8lYdC219vPF8r74Wlx/Z8PGetC1j+PPsjqC5LpMDDqCJbtcXSmPKXA=="],
 
-    "@bun-win32/sspicli": ["@bun-win32/sspicli@1.0.5", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-N9pqppaCVHEcSJQiuRt3cmAp7KrdfxhQ9p+kv56gUtYjlwJE0G/PY7TSQNZtj+/OFkNtNrJi7gnDm9QNgaJLIA=="],
+    "@bun-win32/sspicli": ["@bun-win32/sspicli@3.0.0", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-RPFbcPXP5GeYInqpoCZxHu0qbVrSpEI7Tml8hOAR3zQyigDh+OLfleqXZM2/0S6T8Ezx5zS55+o4zx1tCYdh+w=="],
 
-    "@bun-win32/taskschd": ["@bun-win32/taskschd@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-kx/gzWjD4q4EA5yZzqfqhEr4gLtec+LwK/eod+TWE2y63OAbtR8CBKqkOcBPLhOTSYwJ2xpZ/5MGYadAnT3vMA=="],
+    "@bun-win32/taskschd": ["@bun-win32/taskschd@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-YTgVSHHqeytRJ78rzhORA16Fjo9PAPcJBzDD0TO7y7PRdiozHaPRuv8jshWonJKNjv4vqJ6RsXpHjAwQWpORdQ=="],
 
-    "@bun-win32/tbs": ["@bun-win32/tbs@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-EyMVOrtJrypCdJEmWDz1OcEoeLb0YkV/V5f/CVms/w4GNPGz1GJTKNLmfz33izP4GOaaT5F//DVN8LodcVbBtA=="],
+    "@bun-win32/tbs": ["@bun-win32/tbs@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-wRRTGMBQT7DL4xFVK86xz3QhCvm5qVMLHD6/5BTkmEnOYG4x6901XlLxE3HYWA0f5rFIcu1zSvD+D/UMCmvTnw=="],
 
-    "@bun-win32/tdh": ["@bun-win32/tdh@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-xiOBhb+038D6K9rIEyM2UhT2wd8WiHMS7IBCOXDik8kdcJJxNrYPYLLfvOvx2PyEc1cL0jbQ2ICOek2JYeNemA=="],
+    "@bun-win32/tdh": ["@bun-win32/tdh@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-wc/pV9PbKFV6zpDgQi2Wz+haCZ2938a1Dm4Shk0XtlCnSyA26GidP+examCl28+ztaCnQlybM6EQVhcxmqxxdQ=="],
 
-    "@bun-win32/terminal": ["@bun-win32/terminal@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1", "@bun-win32/kernel32": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-cTpy6iJPzAiBAhvCISOcxA5AINgV+bA0As4odkfX5aK1iipfVSuZzA4YC22szjPmbY4biHhRe9nr2UJG88TdJw=="],
+    "@bun-win32/terminal": ["@bun-win32/terminal@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1", "@bun-win32/kernel32": "3.0.0" }, "peerDependencies": { "typescript": "^5" } }, "sha512-U3aAdvvaDf5RjKw9vVvJVnZNF79GiHvsz9SXRNOerWHTTvCkNXAN/GchXLHrCa8MR0T3O+A+X09qDLZ6QQ9QMg=="],
 
     "@bun-win32/uiautomationcore": ["@bun-win32/uiautomationcore@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-XJ++ITlUUt78JT/UXoRb7mBFUIdErcelO12pUyNxdwi3nlBX7Sa3agp6vr7tEWlwDU1ThRYowiMZieEZAI8aOw=="],
 
-    "@bun-win32/user32": ["@bun-win32/user32@4.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-1/J3odThxt0zaCVz9+Lfeqfxt83GabBjlkIMvM8MtEZplq4g5LZl3qj7JK/4ZjQ21aghhGHsTmq32xO/7p77bg=="],
+    "@bun-win32/user32": ["@bun-win32/user32@5.0.0", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-oi9gSKYPv23tXpY76w/PCcAdHCaDWybOuKeeQb9Bp3uHdvq5ok1o21/aeWYZUT7T+//Hr5nrxSOaCN1Vv9t+VA=="],
 
-    "@bun-win32/userenv": ["@bun-win32/userenv@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-zDmxFdcW87XGS9flhORo8HFlgAnoBdYcJyHdkL8LZP8rZhsRws2iBrdI3Lil5gtUFfkbtfdeM2I9npTzA2QvzA=="],
+    "@bun-win32/userenv": ["@bun-win32/userenv@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-/2mWEcwKVzxmfAcioh7+N/1yBocxDRZ/cKNvKRS1IGPoiqpwrp0LW5XXeQks2LriAqxZDnnMYVImVEcBrH2ikQ=="],
 
-    "@bun-win32/uxtheme": ["@bun-win32/uxtheme@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-ZDQ3PwiS7/0jTvQpa222cy6ANfFiNeGomIb8G4+K+PQ73RcCDUAy4fYkcIcd7gu3tZe9vqu3gham/MqLGwfUsQ=="],
+    "@bun-win32/uxtheme": ["@bun-win32/uxtheme@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-Nl7L4r1MJ+TwUcbLwim3lmjHUVu7SkhEnPuDz0ZXSQbYhRlNR8ipftoFNFvX3gBNx2Orcddf5dVEzWNpZIRXBg=="],
 
-    "@bun-win32/version": ["@bun-win32/version@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-dTwkiJ0PiDp6lDd4vx+L09lMNSDxMOzmAuP3//20TA/R2A/9Vrjx3yW6qLz5HWl7x+gUVkuKW3nYN/f42VQ/rQ=="],
+    "@bun-win32/version": ["@bun-win32/version@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-G9kkvEO4Bzmd5delBBb26oBaQGyDTvKIUpzisvYB3L3nCKyub+PENYvgZPDWEujgDijA7+7BAhhkh9t3QZImHQ=="],
 
-    "@bun-win32/virtdisk": ["@bun-win32/virtdisk@1.0.1", "", { "dependencies": { "@bun-win32/core": "1.1.2", "@bun-win32/kernel32": "1.0.25" }, "peerDependencies": { "typescript": "^5" } }, "sha512-O2Qk7AYQ221rzII2oxfdRq1AN6lYH/QD6sf0oR/QMvxXA55xN5B3CFUsVyYFEhaEf3bpu2BFgzN8mT/C/6EVLQ=="],
+    "@bun-win32/virtdisk": ["@bun-win32/virtdisk@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1", "@bun-win32/kernel32": "3.0.0" }, "peerDependencies": { "typescript": "^5" } }, "sha512-lheE+/9KEtl8Ir5yyOKHE35V/AIol80Z3NN6UBLsgWZebLp8sgST2ZD5FY7bWtWT4p1rLDJlvdke47HF3O8EZw=="],
 
-    "@bun-win32/vssapi": ["@bun-win32/vssapi@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-zgvuDu+yatMadBiExPK33tX5ICeQ20dcC6a253AcjMP370uRx5HHL/oxbECudJG5heC3cFoh3SZuCR+4YCwsEg=="],
+    "@bun-win32/vssapi": ["@bun-win32/vssapi@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-hDEQuyCADK1RJZfLxwNeIPEmoa/beqobGzXDufOqQDfdgpOCfsKUuXo5gEx1TcM6fcx8uBlM0P0BwHOSfKbb0w=="],
 
-    "@bun-win32/webauthn": ["@bun-win32/webauthn@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-R0qM7NKxwohgzgODjbE+1PJJNnfQ9kDB+Zk+5LhWS3hxyW/yaFYvr4czlkL0Zgkfsg+XF3uLw+v2TFDvMyl5/A=="],
+    "@bun-win32/webauthn": ["@bun-win32/webauthn@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-WaoY6NsiAmit6dNo0WxbU471P7H+JDfhASPRHR5ATU9uYR/MiaBBs1eG5JjaK1hlvFXCJUe0d4fr9wb6qrzYog=="],
 
-    "@bun-win32/wer": ["@bun-win32/wer@1.0.1", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-YjWAiYJiQ3GkvpcJWkVmikT3R1Yq6WsxMcU6RkW5f2PqAe5hkqvUNsNTTmwheEBnOrUtkEnyizFYXTuTfZwc/w=="],
+    "@bun-win32/wer": ["@bun-win32/wer@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-fZPAzo++XiCQS36m+g8YJfIadH5VrTjpl//D9GnS0NlF1KVzROgcRopYQGhuW20T8bmQj0t0/EWiHrT9AiLkIg=="],
 
-    "@bun-win32/wevtapi": ["@bun-win32/wevtapi@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-mWt41NPUfynBjkj+Fmf61R5tTkBk/ww2U1+99pZQcrq6CnlH9ZXOwqpplXayPLigaWyz9cvNu5a1ZfIUdQ3NQQ=="],
+    "@bun-win32/wevtapi": ["@bun-win32/wevtapi@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-chXby5P10Fj0ctEskJdujycki8uNtA6Qcr+qokSH9HkMPeCgK3/7b49HEJggcK32QB7xlv3SNSUWIIvMeWhz7Q=="],
 
-    "@bun-win32/wimgapi": ["@bun-win32/wimgapi@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-ugqJdV60npfbgN9DAhifWFayDzZgDwZhHzAa/hWazP7HHTRQTGjjAjbA0kq5jM48Z/kOvyupuMnCUxW+/oxdrw=="],
+    "@bun-win32/wimgapi": ["@bun-win32/wimgapi@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-bA88YwTarnPEwUIHdggNC683Wx+old6yx15Rf2bfGW+n2DkqSdsUcGNxtP8nAIf96dQ6IfQXAt8WVR0bQ/TUyQ=="],
 
     "@bun-win32/windowsaccessbridge-64": ["@bun-win32/windowsaccessbridge-64@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-+x1tqLCV4cN1GYSu788h2qMN+pjc/TR9NuV0OfKOvU5KWVhYfOcV5DVLElLGQW14lchZzbPm6qn7k66qn0fgQQ=="],
 
-    "@bun-win32/windowscodecs": ["@bun-win32/windowscodecs@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-KZImoLCYT2BfVvVIhRA6GAqZs3AvNFHFzuFipDNdt8m9eMqosIemM5vf+sqmWe8BuI314fsbyOWtEnJdRk2sMA=="],
+    "@bun-win32/windowscodecs": ["@bun-win32/windowscodecs@3.0.0", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-s//Ogrz8fj2EwsKFmHPTePFh4XvIsMAXkJsNRZRkLjEy5YgQJewk0mOo9Ue9RZPVCH4pq+427pjXhNX84Psmrg=="],
 
-    "@bun-win32/winhttp": ["@bun-win32/winhttp@1.0.1", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-9ebPWjm6CL3CAinzKKHHLgTKkfjtBKISoRdxCBwZNWwve7JHzdIQewFID6SPVnqGTTIJPxvCRYOcZG/Vdw0bSw=="],
+    "@bun-win32/winhttp": ["@bun-win32/winhttp@3.0.0", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-P7JVGy0pP391y62QO4ygaUOQV4qUREImzBPNZsIywIC9QdBYBnY8JHo0xuVz5JNi7d5UAueIXxQIZbICdNzqOg=="],
 
-    "@bun-win32/wininet": ["@bun-win32/wininet@1.0.1", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-rs0I2KsahgpuAmi1/sA2sxcwzqDgj5ckzTS+vZsVa+CZ3CTQfpuI6x+z219YxLWI9QvEYNSBRRBR9cx3NuM/AQ=="],
+    "@bun-win32/wininet": ["@bun-win32/wininet@3.0.0", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-gprg6UYgNd6CTqkZKRGuIruiyZwgUTl2AHPpQ75BTyptYrXD3ts9khZsc4kLwIF+36/bBgDbVpjGuAsZnN9PgA=="],
 
-    "@bun-win32/winmm": ["@bun-win32/winmm@1.0.2", "", { "dependencies": { "@bun-win32/core": "1.1.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-JXH4wuhLFZ+SwqHa/g3T/w3YjRY2MG2F9lk5KDG4trQ6aQIOd9aRJpvYhsgFbqmWU5ZznzCOpcW2JJLy6YJVcg=="],
+    "@bun-win32/winmm": ["@bun-win32/winmm@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-rwTdrqd6HHg2Kk8wa9MQuoNWjwkJk5GufXuJjOgJ+zSBsxjYNPdJTwgTMKmDfYGuaQyv+YocZCS9XLZPBPGJ5g=="],
 
-    "@bun-win32/winscard": ["@bun-win32/winscard@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-hpNy2fq9PPjkZQ/eHAZjwIcIak8PP4cknWSodi968x26PmuwzkuJ7m7uluSuF3uF1Datkkw6BPaoTXAI2HeE3g=="],
+    "@bun-win32/winscard": ["@bun-win32/winscard@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-3bMKpfsV5L5BgrtkUB+syvm6KU6btlc9HJdxSxI4gVh88DbvlXxcdqnpp4x28ZLvzjLrmFdbu64zK5MqYWhtXQ=="],
 
-    "@bun-win32/winspool": ["@bun-win32/winspool@1.0.2", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-3ncMKm9VoE8QLQ5cRo5JTPreRScNJPEAxXWLq0OOTrZ/EZVnCoxqmNrXlqKNgNzY3eIFvbuba2g6/GDjpMVthw=="],
+    "@bun-win32/winspool": ["@bun-win32/winspool@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-N6mKG7fgCIJaXF5DADpFqVFKOZjHshpsy1Fhk+FSXHkyqhVidBXVYBaYUf0KHGty9SM3mPGVa1cVxNRjKXzQUw=="],
 
-    "@bun-win32/wintrust": ["@bun-win32/wintrust@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-OChkyvti9a+rANpuNEm4EfRfVWfdRmSRgTDs1LrE3IKp4uAEPvw2lByRaFYfp0q3Zh23PIu6vwALRr/4C4mM6Q=="],
+    "@bun-win32/wintrust": ["@bun-win32/wintrust@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-uA26E66tzS1lSqmqv3UK5EAak+VUMhQfK2SSQWBaGI9HSKGgkmjuRjPsBdsMeqG1Mntof/UBd8+UUW0/3HvtgQ=="],
 
-    "@bun-win32/winusb": ["@bun-win32/winusb@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-zsatDX5Cv7AcgsoLAT7Ih7rmZqG0iA4+fnxZaRamoDagkU1StSyPIrWqk3fhNgT2eyClnm383QTmIF0jP9uxag=="],
+    "@bun-win32/winusb": ["@bun-win32/winusb@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-L3tsaO9B9WC4ie/1FYQbIqBtZBK36+mvGMyRLtcajYwC94LdLip04b7zVRn4DawwcfCDDj9O9Ag+w51D+IczIA=="],
 
     "@bun-win32/wlanapi": ["@bun-win32/wlanapi@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-MTaoRVDw+FZLa/1zDsqiJOlOuXnhaqwoonQxh+f3NG7yEJV+g3kP+kbXTezdoG263FwqXI8CQEIYhy0Ef88dBA=="],
 
-    "@bun-win32/wldap32": ["@bun-win32/wldap32@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-pOP6+fa7RP+kUywukUtAyyJd8JeMBKH8pz65Z9Ob9nh9IO9PJ4Rpkn/yVinTZ+Ajhkw42mtPHbIyj+XL5WgS+Q=="],
+    "@bun-win32/wldap32": ["@bun-win32/wldap32@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-8yHYzHq76M5FvTpi7Ss8XnvBszCCUkKMR0aLqpAMep+ju5IyajQuQjEPEUwIlvwcPpfCwTavCyS8WQHyMo4/2w=="],
 
-    "@bun-win32/ws2_32": ["@bun-win32/ws2_32@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-fEvggWN7oNbT/Il5cdyaD21YHVE8sHMYZQDnuxAKF98rRMgSAZGgWYofWq9PGvVM2PpnwKC0kL1egfa0HXw6Lw=="],
+    "@bun-win32/ws2_32": ["@bun-win32/ws2_32@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-DOgvMFXOUC+Z4Y4MwsIGHvevDtuFrd9k0BjwrX0CRkqYv940FbxMjgWVr4bB6VVEHUonmhfPRMJEvDHjuU69/w=="],
 
-    "@bun-win32/wscapi": ["@bun-win32/wscapi@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-7cEJ61epqGUORSzBVjk3U8Ciemv1kF71gC1g41a/BOG6JqJknf4gsH1lIwUiYDTiy/Lm64HptWx4wKkYQ8T6JQ=="],
+    "@bun-win32/wscapi": ["@bun-win32/wscapi@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-DmIQDOZEDjnOCimT1q/+Y3Zkjxb1AnPtgExmw1Q+wnoLo/ZaGRv8yN3Hr7bSThMlb59rOsIvEn81Ep5nGJ886g=="],
 
-    "@bun-win32/wtsapi32": ["@bun-win32/wtsapi32@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-pvVcSxZFgpj+xYTQSEGTLnQG9gjPeIjevaXMGJhRBf1ES4rvhuzi3eV/8O40XMCF0fTET69GjWMtRnz4LbKP4w=="],
+    "@bun-win32/wtsapi32": ["@bun-win32/wtsapi32@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-Fr27ixjuGV6IODmbDO9pRoL+xCACFxcF9vyJ6LItdU55oliLRKbUnJWjC31YPMK9u+3aHSJDmQhT9SpODZ3PFA=="],
 
-    "@bun-win32/wuapi": ["@bun-win32/wuapi@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-ZJzBFW9TfU9c12wnPJJEEJvSJ7rMSrWNduuvjItOTLwM87BYRY7eP5e4g/DtW9wuEOSFtmBdTDdyCEFgWjLAug=="],
+    "@bun-win32/wuapi": ["@bun-win32/wuapi@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-hGwkZsssLY1toDU8lSi3r3MV2x/3Zrc1HPMIIPorMd5ht24frYJ1ggj8bDTYpNkgn0+MQsxx0WJymiRfRs1DkQ=="],
 
-    "@bun-win32/xaudio2_9": ["@bun-win32/xaudio2_9@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-Ythyeqkl1F8dyhqtI2Cmafnk6jYdOvPeUbL/5KhNB4ogD3mnwS3dqr59v3SdEWrZUrJB9e1pmW09t1YMkc6IaA=="],
+    "@bun-win32/xaudio2_9": ["@bun-win32/xaudio2_9@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-14A20wBOiWsM5TVyb97qj9QJGMI+bExU8QIbhiOWQf+t9UnF0moGdirNBkzNjEJa/Sd6vJYlm2QtKilop1HOEA=="],
 
-    "@bun-win32/xinput1_4": ["@bun-win32/xinput1_4@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-fxtk20BctA6GeK6gNnYA/OzKv/s9Qwq1xSv4e43w5YDGV9Kr9Z0xNcJXy532UQbcYsaoBIHRQ6ZRardWUJa1UQ=="],
+    "@bun-win32/xinput1_4": ["@bun-win32/xinput1_4@2.0.2", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-Wdgcug3hzgzP9EmkL2na/SKv8BF/g8e/ljIhFvf+m9jsHbP7sNrwtfMzNUC/qnwh/ZfWrPDSivVNIB+FcipcTA=="],
 
-    "@bun-win32/xinput9_1_0": ["@bun-win32/xinput9_1_0@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-F7y5G8b4Fj3k3ClwZGzn205gmgIg59WzEVXZjoSM0nVnBXnoekBMU/3PLC5+BplkYGbrPwx2wynpgz9XcpB9Hw=="],
+    "@bun-win32/xinput9_1_0": ["@bun-win32/xinput9_1_0@2.0.1", "", { "dependencies": { "@bun-win32/core": "2.0.1" }, "peerDependencies": { "typescript": "^5" } }, "sha512-S9yQKt29zmH4KRi7ah7S47jywE+2sCfK7FzYdBoioVX98KWThg4jBwB/BRKjGmdmHlgCNROT+yv+3zL4zV63Ow=="],
 
     "@esbuild/aix-ppc64": ["@esbuild/aix-ppc64@0.21.5", "", { "os": "aix", "cpu": "ppc64" }, "sha512-1SDgH6ZSPTlggy1yI6+Dbkiz8xzpHJEVAlF/AM1tHPLsf5STom9rwtjE4hKAF20FfXXNTFqEYXyJNWh1GiZedQ=="],
 
@@ -457,19 +398,19 @@
 
     "@rollup/rollup-win32-x64-msvc": ["@rollup/rollup-win32-x64-msvc@4.62.2", "", { "os": "win32", "cpu": "x64" }, "sha512-BfzEnDJOt9T8M989/lA37EcJgat01wLRnoi5dQf3QzOH7jzpqTAzdDbVfRljVr5r+jzKqpbHeyOfAaXxAd0PAA=="],
 
-    "@types/bun": ["@types/bun@1.4.2", "", { "dependencies": { "bun-types": "1.4.2" } }, "sha512-GimotNn7+ZV0uVArItBbriZsR1oNf0+WTzPkdcFrzShI7k2norL0uzEaJT8T33dWr7O/c9ZDuAFQrctKCi72oQ=="],
+    "@types/bun": ["@types/bun@1.4.5", "", { "dependencies": { "bun-types": "1.4.5" } }, "sha512-DpgwNI9z0L1S0gtb45QLCWgwCUcMLnsHYMJHQvpNj7erGiCGBvpggltAIeARrtobNMKMuy0UP7i56tKKgwFs/Q=="],
 
     "@types/estree": ["@types/estree@1.0.9", "", {}, "sha512-GhdPgy1el4/ImP05X05Uw4cw2/M93BCUmnEvWZNStlCzEKME4Fkk+YpoA5OiHNQmoS7Cafb8Xa3Pya8m1Qrzeg=="],
 
     "@types/node": ["@types/node@26.0.0", "", { "dependencies": { "undici-types": "~8.3.0" } }, "sha512-vf2YFi1iY9lHGwNJMs01biZFbKJkrZR1T6/MlzjhJLPdntOHLhTrDSnSVcdtvjihi4VQNlrFRIxLsDBlQpAipA=="],
 
-    "@webgpu/types": ["@webgpu/types@0.1.72", "", {}, "sha512-0cF7RFM2edNoiIS1ODJp0/Gzv4/xSXhwoR0YCza+OWpJWtn4wmo9DvK91aLlH9+uUnwIriP7ZiC3WitmyhuzBw=="],
+    "@webgpu/types": ["@webgpu/types@0.1.74", "", {}, "sha512-lgiI4hbuLcI9unnm2cL/tvCaQU45dp0xcLWJh5uB/9MBGvIA4F8XIk7nSiBeg+K4xWGYwgZKn80LmERI5CxoTA=="],
 
     "asn1js": ["asn1js@3.0.10", "", { "dependencies": { "pvtsutils": "^1.3.6", "pvutils": "^1.1.5", "tslib": "^2.8.1" } }, "sha512-S2s3aOytiKdFRdulw2qPE51MzjzVOisppcVv7jVFR+Kw0kxwvFrDcYA0h7Ndqbmj0HkMIXYWaoj7fli8kgx1eg=="],
 
-    "bun-types": ["bun-types@1.4.2", "", { "dependencies": { "@types/node": "*" } }, "sha512-bxV1FgK7yBIzjRe5zBozIM4Bem11ZJcCXSrjWRG3YWLt8yFDePu4cLjpebO8OvPeIE9trbyPF4fuj3Cia4Fj3w=="],
+    "bun-types": ["bun-types@1.4.5", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-ECHn+9dhL3wv0G6u0+7dQvrnaimXiRDxxerYBmhTaLyJEEuvTPWk2Fye3XIf5Y++JIIiHKfQw4Z7V5D8KuiXbg=="],
 
-    "bun-win32": ["bun-win32@2.0.2", "", { "dependencies": { "@bun-win32/all": "2.0.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-MNJfVvT5FSO/85Id8q1R5YldrW7e5R351ORoJcD706QWQPrhAnyowok6HWrOvy8KwOUTBvWkgyjUL0WVgu7Gwg=="],
+    "bun-win32": ["bun-win32@3.0.0", "", { "dependencies": { "@bun-win32/all": "3.0.0" }, "peerDependencies": { "typescript": "^5" } }, "sha512-SIJqY8pq5IIWnyfmREZZ1H2Sk+jFsPN5wum3+yN9VRfoNThOhmN/SfAEDorDIOFgqhmHkhJxdWxmFw/xptAFWA=="],
 
     "bytestreamjs": ["bytestreamjs@2.0.1", "", {}, "sha512-U1Z/ob71V/bXfVABvNr/Kumf5VyeQRBEm6Txb0PQ6S7V5GpBM3w4Cbqz/xPDicR5tN0uvDifng8C+5qECeGwyQ=="],
 
@@ -509,150 +450,6 @@
 
     "vite": ["vite@5.4.21", "", { "dependencies": { "esbuild": "^0.21.3", "postcss": "^8.4.43", "rollup": "^4.20.0" }, "optionalDependencies": { "fsevents": "~2.3.3" }, "peerDependencies": { "@types/node": "^18.0.0 || >=20.0.0", "less": "*", "lightningcss": "^1.21.0", "sass": "*", "sass-embedded": "*", "stylus": "*", "sugarss": "*", "terser": "^5.4.0" }, "optionalPeers": ["@types/node", "less", "lightningcss", "sass", "sass-embedded", "stylus", "sugarss", "terser"], "bin": { "vite": "bin/vite.js" } }, "sha512-o5a9xKjbtuhY6Bi5S3+HvbRERmouabWbyUcpXXUA1u+GNUKoROi9byOJ8M0nHbHYHkYICiMlqxkg1KkYmm25Sw=="],
 
-    "@bun-win32/glu32/@bun-win32/core": ["@bun-win32/core@1.1.1", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-bsoV/iX+cBB3Ubf1JFeu8375vVrGZuext2nTav/uymD7M64qhGQcJqCY/nBwDYwhAJmXSRi6P4L8veZI2nSJyA=="],
-
-    "@bun-win32/gpu/@bun-win32/core": ["@bun-win32/core@1.1.3", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-KSTigoQIbH1rM2BHoIlAuK/9SUmBWrjup7OepPYGaUPx0FMIbwiWNHu3J1PnRQKODBVPgDLuKAIIYTUGbe5gng=="],
-
-    "@bun-win32/gpu/@bun-win32/d3d11": ["@bun-win32/d3d11@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-SBK5uqtaBMKF/PCc16H5Exv4MuvNvXxE2ltx0rCo7VcVY17yAJoPMpqgwz/U5nuKSeprlBAl5Na4wxqfeAwKaw=="],
-
-    "@bun-win32/gpu/@bun-win32/d3dcompiler_47": ["@bun-win32/d3dcompiler_47@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-7v5/K23RpBBNGM66lqs6Htkn37E18UTYdIU6EtAq570k8WKAGkUiVhFaeUTQcfZHfpJpFMIhGeC+iKzMApXcRw=="],
-
-    "@bun-win32/gpu/@bun-win32/dxgi": ["@bun-win32/dxgi@1.0.0", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-k0jwBppR1Q9nmucXvQfwfDRXYQUEKMSmGO5fwIIPFeUJeie6OSGP6kTjTlh9gW8o/FMNFA7Esg497uciHmmdjg=="],
-
-    "@bun-win32/gpu/@bun-win32/user32": ["@bun-win32/user32@3.0.21", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-uSpACQgUFXHBbbVZvlK39a3XoL1D3vdx7byZ2OZGJFsKa4FQXebGTfJ65+dsFogVhZzl4mBPgASHfFGScNuV+Q=="],
-
-    "@bun-win32/hid/@bun-win32/core": ["@bun-win32/core@1.1.1", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-bsoV/iX+cBB3Ubf1JFeu8375vVrGZuext2nTav/uymD7M64qhGQcJqCY/nBwDYwhAJmXSRi6P4L8veZI2nSJyA=="],
-
-    "@bun-win32/httpapi/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/ktmw32/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/magnification/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/mf/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/mfplat/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/mfreadwrite/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/mi/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/mmdevapi/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/mpr/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/mscms/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/msi/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/ncrypt/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/netapi32/@bun-win32/core": ["@bun-win32/core@1.1.1", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-bsoV/iX+cBB3Ubf1JFeu8375vVrGZuext2nTav/uymD7M64qhGQcJqCY/nBwDYwhAJmXSRi6P4L8veZI2nSJyA=="],
-
-    "@bun-win32/normaliz/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/ntdll/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/ntdsapi/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/ole32/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/opengl32/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/pdh/@bun-win32/core": ["@bun-win32/core@1.1.1", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-bsoV/iX+cBB3Ubf1JFeu8375vVrGZuext2nTav/uymD7M64qhGQcJqCY/nBwDYwhAJmXSRi6P4L8veZI2nSJyA=="],
-
-    "@bun-win32/powrprof/@bun-win32/core": ["@bun-win32/core@1.1.1", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-bsoV/iX+cBB3Ubf1JFeu8375vVrGZuext2nTav/uymD7M64qhGQcJqCY/nBwDYwhAJmXSRi6P4L8veZI2nSJyA=="],
-
-    "@bun-win32/prntvpt/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/propsys/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/psapi/@bun-win32/core": ["@bun-win32/core@1.1.1", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-bsoV/iX+cBB3Ubf1JFeu8375vVrGZuext2nTav/uymD7M64qhGQcJqCY/nBwDYwhAJmXSRi6P4L8veZI2nSJyA=="],
-
-    "@bun-win32/quartz/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/rasapi32/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/rpcrt4/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/rstrtmgr/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/secur32/@bun-win32/core": ["@bun-win32/core@1.1.1", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-bsoV/iX+cBB3Ubf1JFeu8375vVrGZuext2nTav/uymD7M64qhGQcJqCY/nBwDYwhAJmXSRi6P4L8veZI2nSJyA=="],
-
-    "@bun-win32/sensapi/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/setupapi/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/shlwapi/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/srclient/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/sspicli/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/taskschd/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/tbs/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/tdh/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/userenv/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/uxtheme/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/version/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/virtdisk/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/virtdisk/@bun-win32/kernel32": ["@bun-win32/kernel32@1.0.25", "", { "dependencies": { "@bun-win32/core": "1.1.2" }, "peerDependencies": { "typescript": "^5" } }, "sha512-+mgp/SDyY1ghYQoX+sTH+ht5RpYnVJDcj1bEefwHCWSZ26q8zDjTC34/PtEOonREVwj7or/ZKpAqgAHOzbWYMg=="],
-
-    "@bun-win32/vssapi/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/webauthn/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/wer/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/wevtapi/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/wimgapi/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/windowscodecs/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/winhttp/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/wininet/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/winmm/@bun-win32/core": ["@bun-win32/core@1.1.1", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-bsoV/iX+cBB3Ubf1JFeu8375vVrGZuext2nTav/uymD7M64qhGQcJqCY/nBwDYwhAJmXSRi6P4L8veZI2nSJyA=="],
-
-    "@bun-win32/winscard/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/winspool/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/wintrust/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/winusb/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/wldap32/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/wscapi/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/wtsapi32/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/wuapi/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/xaudio2_9/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/xinput1_4/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/xinput9_1_0/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
     "tsyringe/tslib": ["tslib@1.14.1", "", {}, "sha512-Xni35NKzjgMrwevysHTCArtLDpPvye8zV/0E4EyYn43P7/7qvQwPh9BGkHewbMulVntbigmcT7rdX3BNo9wRJg=="],
-
-    "@bun-win32/gpu/@bun-win32/d3d11/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/gpu/@bun-win32/d3dcompiler_47/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/gpu/@bun-win32/dxgi/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
-
-    "@bun-win32/gpu/@bun-win32/user32/@bun-win32/core": ["@bun-win32/core@1.1.2", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-chLnrvvWCgKARdkZ7b89/GfNyjl6H7dsAvtccviiSdT6q+xxHxYQfJPsFYGbphQO5NU1UJhSS1UhELJDXHjiNA=="],
   }
 }

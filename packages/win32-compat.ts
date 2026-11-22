@@ -49,31 +49,10 @@ export const dxgi = (() => {
   ns.IDXGIOutput1 = '{05008617-fbfd-4054-a7c8-67f77b0b3921}';
   ns.DXGI_FORMAT_B8G8R8A8_UNORM = 87; // DXGI_FORMAT enum value
 
-  // Stub COM factory that returns proxy objects
-  ns.CreateDXGIFactory1 = () => ({
-    EnumAdapters1: (_idx: number) => ({
-      EnumOutputs: (_idx: number) => ({
-        GetDesc: () => ({
-          DesktopCoordinates: { left: 0, top: 0, right: 1920, bottom: 1080 },
-          Monitor: { hMonitor: 0n },
-          Flags: 0,
-          DeviceName: '',
-        }),
-        QueryInterface: (_iid: unknown) => ({
-          DuplicateOutput: (_device: unknown) => ({
-            AcquireNextFrame: (_timeout: number) => ({
-              LastPresentTime: 1n,
-              ContentRect: { left: 0, top: 0, right: 1920, bottom: 1080 },
-            }),
-            GetDesktopImage: () => 0n,
-            ReleaseFrame: () => 0,
-            GetFrameDirtyRects: () => [],
-            GetFrameMoveRects: () => [],
-          }),
-        }),
-      }),
-    }),
-  });
+  // Do NOT stub CreateDXGIFactory1 with a fake success path.
+  // A always-succeeding stub made ScreenCapture pick DXGI and stream black frames.
+  // Real DXGI Desktop Duplication belongs in a future COM-wrapped path;
+  // ScreenCapture now uses GDI BitBlt until then.
 
   return ns;
 })();
@@ -504,76 +483,11 @@ export const mfplat = (() => {
 })();
 
 // ── mfreadwrite ─────────────────────────────────────────────────────────────────
-
-class MFSinkWriter {
-  _streamIndex = 0;
-  _framesWritten = 0;
-  _finalized = false;
-  _firstFrameFlushed = false;
-
-  AddStream(_type: unknown) {
-    return this._streamIndex++;
-  }
-  SetInputMediaType(_idx: number, _type: unknown, _attrs: unknown) {}
-  BeginWriting() {}
-  WriteSample(_idx: number, _sample: unknown) {
-    this._framesWritten++;
-  }
-  GetOutputSample(_idx: number) {
-    // Simulate first-frame flush: after Finalize() is called on first frame,
-    // return a fake sample with data
-    if (this._finalized && this._framesWritten === 1 && !this._firstFrameFlushed) {
-      this._firstFrameFlushed = true;
-      return new MFSampleWithData();
-    }
-    return null;
-  }
-  Finalize() {
-    this._finalized = true;
-  }
-}
-
-class MFSampleWithData extends MFSample {
-  constructor() {
-    super();
-    // Add a fake buffer with some data to simulate encoded output
-    const buf = new MFMemoryBuffer(100);
-    // Fill with fake Annex-B NAL unit (start code + fake SPS/PPS/IDR)
-    const data = buf.Lock();
-    data[0] = 0x00;
-    data[1] = 0x00;
-    data[2] = 0x00;
-    data[3] = 0x01; // start code
-    data[4] = 0x67; // SPS NAL unit type
-    data[5] = 0x42;
-    data[6] = 0x00;
-    data[7] = 0x1e; // fake SPS data
-    data[8] = 0x00;
-    data[9] = 0x00;
-    data[10] = 0x00;
-    data[11] = 0x01; // start code
-    data[12] = 0x68; // PPS NAL unit type
-    data[13] = 0xce;
-    data[14] = 0x3c;
-    data[15] = 0x80; // fake PPS data
-    data[16] = 0x00;
-    data[17] = 0x00;
-    data[18] = 0x00;
-    data[19] = 0x01; // start code
-    data[20] = 0x65; // IDR NAL unit type
-    // Fill rest with fake slice data
-    for (let i = 21; i < 100; i++) data[i] = 0x00;
-    buf.Unlock(100, 100);
-    this.AddBuffer(buf);
-  }
-}
+// Encoder no longer uses SinkWriter stubs — see packages/encoder/mf-com.ts.
+// Keep a thin merge for any residual imports.
 
 export const mfreadwrite = (() => {
   const ns = mergeNs(MfreadwriteClass, mfreadwriteTypes);
-
-  ns.MFCreateSinkWriterFromMediaSink = (_sink: unknown, _attrs: unknown) => new MFSinkWriter();
-  ns.MFCreateMPEG4MediaSink = (_byteStream: unknown, _type: unknown, _props: unknown) => 0n;
-
   return ns;
 })();
 

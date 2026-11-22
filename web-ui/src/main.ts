@@ -1,7 +1,5 @@
 import { attachInputCapture } from '../../client/input-capture';
-import { CanvasRenderer } from '../../client/renderer/canvas';
 import { isWebCodecsSupported, WebCodecsDecoder } from '../../client/renderer/webcodecs';
-import { WebGPURenderer } from '../../client/renderer/webgpu';
 import { isOpusSupported, OpusPlayer } from '../../packages/audio/client';
 import {
   decodeMessage,
@@ -20,11 +18,14 @@ const cursorEl = document.getElementById('cursor') as HTMLImageElement;
 
 // ── State ─────────────────────────────────────────────────────────────────────
 let decoder: WebCodecsDecoder | null = null;
-let renderer: WebGPURenderer | CanvasRenderer | null = null;
+let ctx2d: CanvasRenderingContext2D | null = null;
 let audioPlayer: OpusPlayer | null = null;
 let lastPing = 0;
 let frameCount = 0;
 let fpsTimer = Date.now();
+let firstFrameDrawn = false;
+/** Avoid re-probing / re-logging when WebCodecs init already failed */
+let decoderInitFailed = false;
 
 function setStatus(s: string) {
   if (statusEl) statusEl.textContent = s;
@@ -41,13 +42,12 @@ function updateCursor(
   bgra: Uint8Array
 ) {
   if (!cursorEl) return;
-  // Convert BGRA → RGBA for ImageData
   const rgba = new Uint8ClampedArray(bgra.length);
   for (let i = 0; i < bgra.length; i += 4) {
-    rgba[i] = bgra[i + 2]; // R
-    rgba[i + 1] = bgra[i + 1]; // G
-    rgba[i + 2] = bgra[i]; // B
-    rgba[i + 3] = bgra[i + 3]; // A
+    rgba[i] = bgra[i + 2] ?? 0;
+    rgba[i + 1] = bgra[i + 1] ?? 0;
+    rgba[i + 2] = bgra[i] ?? 0;
+    rgba[i + 3] = bgra[i + 3] ?? 0;
   }
   const offscreen = new OffscreenCanvas(w, h);
   const ctx = offscreen.getContext('2d')!;
@@ -81,7 +81,6 @@ const TOKEN = params.get('token') ?? '';
 const CONNECT_TIMEOUT_MS = 5_000;
 const RECONNECT_MAX_DELAY_MS = 8_000;
 
-// Dev mode detection
 const IS_DEV = import.meta.env?.DEV ?? false;
 
 let ws: WebSocket | null = null;
@@ -89,8 +88,9 @@ let reconnectAttempt = 0;
 let pingTimer: ReturnType<typeof setInterval> | null = null;
 let connectTimeout: ReturnType<typeof setTimeout> | null = null;
 
-// Input listeners attach ONCE — re-attaching per connection would stack handlers
-attachInputCapture(canvas, (data) => ws?.send(data));
+attachInputCapture(canvas, (data) => {
+  if (ws?.readyState === WebSocket.OPEN) ws.send(data);
+});
 
 function clearTimers() {
   if (pingTimer !== null) {
@@ -103,7 +103,6 @@ function clearTimers() {
   }
 }
 
-/** Abort a stalled handshake — browsers give no feedback while CONNECTING */
 function armConnectTimeout(socket: WebSocket) {
   clearTimers();
   connectTimeout = setTimeout(() => {
@@ -112,15 +111,17 @@ function armConnectTimeout(socket: WebSocket) {
 }
 
 function scheduleReconnect() {
-  const delay = IS_DEV ? 1000 : Math.min(1000 * 2 ** reconnectAttempt, RECONNECT_MAX_DELAY_MS);
-
-  if (!IS_DEV) reconnectAttempt++;
-  setStatus(`Disconnected ❌ — retrying in ${delay / 1000}s`);
-  setTimeout(() => connect(IS_DEV ? 0 : reconnectAttempt), delay);
+  // Dev still backs off — hammering the proxy trips rate limits / fills logs
+  const delay = Math.min(1000 * 2 ** reconnectAttempt, RECONNECT_MAX_DELAY_MS);
+  reconnectAttempt++;
+  setStatus(`Disconnected ❌ — retrying in ${(delay / 1000).toFixed(1)}s`);
+  setTimeout(() => connect(reconnectAttempt), delay);
 }
 
 function connect(attempt = 0) {
   setStatus(attempt === 0 ? 'Connecting…' : `Reconnecting (${attempt + 1})…`);
+  firstFrameDrawn = false;
+  decoderInitFailed = false;
   const socket = new WebSocket(SERVER);
   ws = socket;
   socket.binaryType = 'arraybuffer';
@@ -134,14 +135,12 @@ function connect(attempt = 0) {
     setStatus('Authenticating…');
     socket.send(encodeMessage({ type: MessageType.AUTH, token: TOKEN }));
 
-    // Init audio once (kept alive across reconnects)
     if (audioPlayer === null && (await isOpusSupported())) {
       audioPlayer = new OpusPlayer();
       await audioPlayer.init();
     }
     await audioPlayer?.resume();
 
-    // Ping loop
     pingTimer = setInterval(() => {
       lastPing = Date.now();
       if (socket.readyState === WebSocket.OPEN) {
@@ -153,19 +152,17 @@ function connect(attempt = 0) {
   socket.onclose = (e) => {
     clearTimers();
     if (IS_DEV && e.code === 1006) {
-      // Abnormal closure during dev - expected when server restarts
       setStatus('Disconnected (server restart?)');
     } else {
       setStatus(`Disconnected (code: ${e.code})`);
     }
     decoder?.dispose();
     decoder = null;
-    renderer = null;
+    ctx2d = null;
     scheduleReconnect();
   };
   socket.onerror = () => {
     if (!IS_DEV) setStatus('Error ❌');
-    // In dev, errors are expected during server restart
   };
 
   socket.onmessage = async ({ data }) => {
@@ -173,7 +170,6 @@ function connect(attempt = 0) {
 
     switch (msg.type) {
       case MessageType.FRAME: {
-        // FPS counter
         frameCount++;
         if (Date.now() - fpsTimer >= 1000) {
           if (fpsEl) fpsEl.textContent = `${frameCount} fps`;
@@ -182,63 +178,68 @@ function connect(attempt = 0) {
         }
 
         if (!decoder) {
-          setStatus('Init renderer…');
+          if (decoderInitFailed) break;
+
+          setStatus('Init decoder…');
           console.log('[web-ui] First frame received:', {
             width: msg.width,
             height: msg.height,
             keyframe: msg.keyframe,
             dataSize: msg.data.length,
           });
-          const webCodecsOk = await isWebCodecsSupported();
-          const gpu = new WebGPURenderer(canvas);
-          const gpuOk = await gpu.init(msg.width, msg.height);
 
-          if (webCodecsOk && gpuOk) {
-            renderer = gpu;
-            decoder = new WebCodecsDecoder({
-              canvas,
-              onFrame: (frame) => {
-                console.log(
-                  '[web-ui] Frame decoded:',
-                  frame.displayWidth,
-                  'x',
-                  frame.displayHeight
-                );
-                (renderer as WebGPURenderer).renderFrame(frame);
+          const webCodecsOk = await isWebCodecsSupported();
+          if (!webCodecsOk) {
+            decoderInitFailed = true;
+            setStatus('WebCodecs unsupported ❌');
+            console.error('[web-ui] WebCodecs H.264 not supported in this browser');
+            break;
+          }
+
+          // Canvas2D only — do not mix with WebGPU on the same canvas
+          ctx2d = canvas.getContext('2d');
+          if (!ctx2d) {
+            setStatus('Canvas2D unavailable ❌');
+            break;
+          }
+          canvas.width = msg.width;
+          canvas.height = msg.height;
+
+          decoder = new WebCodecsDecoder({
+            canvas,
+            onFrame: (frame) => {
+              try {
+                ctx2d?.drawImage(frame, 0, 0);
+                if (!firstFrameDrawn) {
+                  firstFrameDrawn = true;
+                  setStatus('Streaming ✅');
+                  console.log(
+                    '[web-ui] First frame drawn:',
+                    frame.displayWidth,
+                    'x',
+                    frame.displayHeight
+                  );
+                }
+              } finally {
                 frame.close();
-              },
-              onError: (e) => {
-                console.error('[web-ui] Decoder error:', e);
+              }
+            },
+            onError: (e) => {
+              console.error('[web-ui] Decoder error:', e);
+              // Transient Edge configure rejects are retried on the next IDR
+              if (!firstFrameDrawn) {
+                setStatus('Decoder recovering…');
+              } else {
                 setStatus('Decoder error ❌');
-              },
-            });
-            setStatus('WebGPU + WebCodecs ✅');
-          } else if (webCodecsOk) {
-            renderer = new CanvasRenderer(canvas);
-            decoder = new WebCodecsDecoder({
-              canvas,
-              onError: (e) => {
-                console.error('[web-ui] Decoder error:', e);
-                setStatus('Decoder error ❌');
-              },
-            });
-            setStatus('Canvas + WebCodecs ✅');
-          } else {
-            renderer = new CanvasRenderer(canvas);
-            setStatus('Canvas2D fallback ⚠️');
-          }
-          if (decoder) {
-            await decoder.init(msg.width, msg.height);
-            console.log('[web-ui] Decoder initialized, ready:', decoder.isReady);
-          }
+              }
+            },
+          });
+          await decoder.init(msg.width, msg.height);
+          setStatus('Waiting for decode…');
         }
 
-        console.log('[web-ui] Decoding frame:', {
-          keyframe: msg.keyframe,
-          dataSize: msg.data.length,
-          decoderReady: decoder?.isReady,
-        });
-        decoder?.decode(msg.data, msg.keyframe, msg.timestamp);
+        // Decoder ignores non-IDR until configured (server keyframe flag can lie)
+        await decoder?.decode(msg.data, msg.keyframe, msg.timestamp);
         break;
       }
 
@@ -267,7 +268,7 @@ function connect(attempt = 0) {
 
       case MessageType.AUTH: {
         reconnectAttempt = 0;
-        setStatus('Connected ✅');
+        if (!firstFrameDrawn) setStatus('Connected — waiting for video…');
         break;
       }
 

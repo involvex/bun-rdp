@@ -1,39 +1,56 @@
 /**
- * H.264 Encoder — Windows Media Foundation pipeline
+ * H.264 Encoder — Windows Media Foundation Transform (IMFTransform)
  *
  * Flow:
  *   BGRA frame (CPU)
  *     → BGRA→NV12 color-space conversion  (convertBGRAtoNV12)
  *     → IMFSample (NV12)
- *     → MF H.264 encoder (hardware or software)
- *     → Annex-B NAL units
- *     → Uint8Array  (ready for WebSocket broadcast)
+ *     → CLSID_CMSH264EncoderMFT (Baseline profile)
+ *     → length-prefixed or Annex-B NALs
+ *     → Annex-B Uint8Array  (ready for WebSocket broadcast)
  *
  * References:
  *   https://learn.microsoft.com/en-us/windows/win32/medfound/h-264-video-encoder
- *   https://learn.microsoft.com/en-us/windows/win32/medfound/sink-writer
+ *   https://learn.microsoft.com/en-us/windows/win32/api/mftransform/nn-mftransform-imftransform
  */
-import { mfplat, mfreadwrite, mftransform } from '../win32-compat';
-
-// ─── Constants ────────────────────────────────────────────────────────────────
-
-/** MF attribute GUIDs */
-const MF_MT_MAJOR_TYPE = '{48eba18e-f8c9-4687-bf11-0a74c9f96a8f}';
-const MF_MT_SUBTYPE = '{f7e34c9a-42e8-4714-b74b-cb29d72c35e5}';
-const MF_MT_FRAME_SIZE = '{1652c33d-d6b2-4012-b834-72030849a37d}';
-const MF_MT_FRAME_RATE = '{c459a2e8-3d2c-4e44-b132-fee5156c7bb0}';
-const MF_MT_AVG_BITRATE = '{20332624-fb0d-4d9e-bd0d-cbf6786c102e}';
-const MF_MT_INTERLACE_MODE = '{e2724bb8-e676-4806-b4b2-a8d6efb44ccd}';
-const MF_MT_ALL_SAMPLES_INDEPENDENT = '{c9173739-5e56-461c-b713-46fb995cb95f}';
-const MF_MT_PIXEL_ASPECT_RATIO = '{c6376a1e-8d0a-4027-be45-6d9a0ad39bb6}';
-
-const MFMediaType_Video = '{73646976-0000-0010-8000-00aa00389b71}';
-const MFVideoFormat_H264 = '{34363248-0000-0010-8000-00aa00389b71}';
-const MFVideoFormat_NV12 = '{3231564e-0000-0010-8000-00aa00389b71}';
-const _MFVideoFormat_ARGB32 = '{00000015-0000-0010-8000-00aa00389b71}';
-
-const MF_SINK_WRITER_DISABLE_THROTTLING = '{08b845d8-2b74-4afe-9d53-be16d2d4ae4c}';
-const MF_READWRITE_ENABLE_HARDWARE_TRANSFORMS = '{a634a91c-822b-41b9-a494-4de4643612b0}';
+import {
+  bufferRead,
+  bufferSetCurrentLength,
+  bufferWrite,
+  codecApiForceKeyframe,
+  configureVideoType,
+  createH264Encoder,
+  createMediaType,
+  createMemoryBuffer,
+  createSample,
+  formatHResult,
+  getBlob,
+  MF_E_NOTACCEPTING,
+  MF_E_TRANSFORM_NEED_MORE_INPUT,
+  MF_LOW_LATENCY,
+  MF_MT_MPEG_SEQUENCE_HEADER,
+  MFT_MESSAGE_COMMAND_DRAIN,
+  MFT_MESSAGE_COMMAND_FLUSH,
+  MFT_MESSAGE_NOTIFY_BEGIN_STREAMING,
+  MFT_MESSAGE_NOTIFY_START_OF_STREAM,
+  MFT_OUTPUT_STREAM_PROVIDES_SAMPLES,
+  MFVideoFormat_H264,
+  MFVideoFormat_NV12,
+  release,
+  sampleAddBuffer,
+  sampleConvertToContiguous,
+  sampleGetBufferByIndex,
+  sampleSetDuration,
+  sampleSetTime,
+  setUint32,
+  startupMf,
+  transformGetAttributes,
+  transformProcessInput,
+  transformProcessMessage,
+  transformProcessOutput,
+  transformSetInputType,
+  transformSetOutputType,
+} from './mf-com';
 
 // ─── BGRA → NV12 conversion (CPU) ────────────────────────────────────────────
 
@@ -50,41 +67,35 @@ export function convertBGRAtoNV12(bgra: Uint8Array, width: number, height: numbe
   const uvSize = (width >> 1) * (height >> 1) * 2;
   const nv12 = new Uint8Array(ySize + uvSize);
 
-  // Y plane
   for (let row = 0; row < height; row++) {
     for (let col = 0; col < width; col++) {
       const i = (row * width + col) * 4;
-      const b = bgra[i];
-      const g = bgra[i + 1];
-      const r = bgra[i + 2];
-      // Y = 16 + 65.481*R/255 + 128.553*G/255 + 24.966*B/255
+      const b = bgra[i] ?? 0;
+      const g = bgra[i + 1] ?? 0;
+      const r = bgra[i + 2] ?? 0;
       nv12[row * width + col] = Math.round(16 + 0.257 * r + 0.504 * g + 0.098 * b);
     }
   }
 
-  // UV plane (interleaved Cb/Cr, 2×2 downsampled)
   let uvOff = ySize;
   for (let row = 0; row < height; row += 2) {
     for (let col = 0; col < width; col += 2) {
-      // Average 2×2 block
       let r = 0;
       let g = 0;
       let b = 0;
       for (let dy = 0; dy < 2; dy++) {
         for (let dx = 0; dx < 2; dx++) {
           const i = ((row + dy) * width + (col + dx)) * 4;
-          b += bgra[i];
-          g += bgra[i + 1];
-          r += bgra[i + 2];
+          b += bgra[i] ?? 0;
+          g += bgra[i + 1] ?? 0;
+          r += bgra[i + 2] ?? 0;
         }
       }
       r >>= 2;
       g >>= 2;
       b >>= 2;
-      // Cb = 128 - 0.148*R - 0.291*G + 0.439*B
-      // Cr = 128 + 0.439*R - 0.368*G - 0.071*B
-      nv12[uvOff++] = Math.round(128 - 0.148 * r - 0.291 * g + 0.439 * b); // Cb (U)
-      nv12[uvOff++] = Math.round(128 + 0.439 * r - 0.368 * g - 0.071 * b); // Cr (V)
+      nv12[uvOff++] = Math.round(128 - 0.148 * r - 0.291 * g + 0.439 * b);
+      nv12[uvOff++] = Math.round(128 + 0.439 * r - 0.368 * g - 0.071 * b);
     }
   }
 
@@ -103,40 +114,136 @@ export function annexB(nal: Uint8Array): Uint8Array {
   return out;
 }
 
+/**
+ * Convert encoder output to Annex-B.
+ * Microsoft H.264 MFT typically emits length-prefixed (AVCC) NAL units.
+ * If the buffer already starts with a start code, return a copy as-is.
+ */
+export function toAnnexB(data: Uint8Array): Uint8Array {
+  if (
+    data.byteLength >= 4 &&
+    data[0] === 0 &&
+    data[1] === 0 &&
+    (data[2] === 1 || (data[2] === 0 && data[3] === 1))
+  ) {
+    return data.slice();
+  }
+
+  const parts: Uint8Array[] = [];
+  let offset = 0;
+  while (offset + 4 <= data.byteLength) {
+    const nalLen =
+      ((data[offset] ?? 0) << 24) |
+      ((data[offset + 1] ?? 0) << 16) |
+      ((data[offset + 2] ?? 0) << 8) |
+      (data[offset + 3] ?? 0);
+    offset += 4;
+    if (nalLen <= 0 || offset + nalLen > data.byteLength) {
+      // Not length-prefixed — return original
+      return data.slice();
+    }
+    const nal = data.subarray(offset, offset + nalLen);
+    parts.push(annexB(nal));
+    offset += nalLen;
+  }
+
+  if (parts.length === 0) return data.slice();
+  const total = parts.reduce((s, p) => s + p.byteLength, 0);
+  const out = new Uint8Array(total);
+  let off = 0;
+  for (const p of parts) {
+    out.set(p, off);
+    off += p.byteLength;
+  }
+  return out;
+}
+
+/** True when Annex-B buffer contains an IDR NAL (type 5). */
+export function hasIdrNal(annexBData: Uint8Array): boolean {
+  let i = 0;
+  while (i + 3 < annexBData.byteLength) {
+    let sc = 0;
+    if (
+      i + 4 <= annexBData.byteLength &&
+      annexBData[i] === 0 &&
+      annexBData[i + 1] === 0 &&
+      annexBData[i + 2] === 0 &&
+      annexBData[i + 3] === 1
+    ) {
+      sc = 4;
+    } else if (annexBData[i] === 0 && annexBData[i + 1] === 0 && annexBData[i + 2] === 1) {
+      sc = 3;
+    } else {
+      i++;
+      continue;
+    }
+    const nalStart = i + sc;
+    const nalType = (annexBData[nalStart] ?? 0) & 0x1f;
+    if (nalType === 5) return true;
+    // Advance to next start code
+    let next = nalStart + 1;
+    while (next + 3 <= annexBData.byteLength) {
+      if (
+        next + 4 <= annexBData.byteLength &&
+        annexBData[next] === 0 &&
+        annexBData[next + 1] === 0 &&
+        annexBData[next + 2] === 0 &&
+        annexBData[next + 3] === 1
+      ) {
+        break;
+      }
+      if (annexBData[next] === 0 && annexBData[next + 1] === 0 && annexBData[next + 2] === 1) {
+        break;
+      }
+      next++;
+    }
+    i = next + 3 > annexBData.byteLength ? annexBData.byteLength : next;
+  }
+  return false;
+}
+
 // ─── Encoder class ────────────────────────────────────────────────────────────
 
 export interface EncoderConfig {
   width: number;
   height: number;
-  fps?: number; // default 30
-  bitrate?: number; // bits/s, default 2 000 000
-  keyframeInterval?: number; // frames between keyframes, default fps*2
-  hwAccel?: boolean; // try hardware encoder first, default true
+  fps?: number;
+  bitrate?: number;
+  keyframeInterval?: number;
+  hwAccel?: boolean;
 }
 
 export interface EncodedFrame {
-  data: Uint8Array; // H.264 Annex-B
+  data: Uint8Array;
   keyframe: boolean;
-  timestamp: number; // presentation timestamp (ms)
-  duration: number; // frame duration (ms)
+  timestamp: number;
+  duration: number;
 }
 
+/**
+ * H.264 Baseline encoder backed by CLSID_CMSH264EncoderMFT.
+ */
 export class H264Encoder {
-  private writer: unknown = null; // IMFSinkWriter
-  private byteStream: unknown = null; // IMFByteStream
-  private streamIndex = 0;
+  private transform = 0n;
+  private outputSample = 0n;
+  private sequenceHeader: Uint8Array | null = null;
   private frameIndex = 0;
-  private pts = 0n; // 100-ns units (MF time)
-  private firstFrameFlushed = false;
+  private pts = 0n;
+  private forceKeyframe = false;
+  private forceKeyApiTried = false;
+  private outputBufSize = 0;
+  private providesSamples = false;
+  private inputStreamId = 0;
+  private outputStreamId = 0;
+  private started = false;
 
   readonly width: number;
   readonly height: number;
   readonly fps: number;
   readonly bitrate: number;
   readonly keyframeInterval: number;
-  private readonly hwAccel: boolean;
 
-  private readonly frameDuration100ns: bigint; // in 100-ns units
+  private readonly frameDuration100ns: bigint;
 
   constructor(cfg: EncoderConfig) {
     this.width = cfg.width;
@@ -144,203 +251,240 @@ export class H264Encoder {
     this.fps = cfg.fps ?? 30;
     this.bitrate = cfg.bitrate ?? 2_000_000;
     this.keyframeInterval = cfg.keyframeInterval ?? this.fps * 2;
-    this.hwAccel = cfg.hwAccel ?? true;
-    // MF timestamps are in 100-nanosecond units
     this.frameDuration100ns = BigInt(Math.round(10_000_000 / this.fps));
-    this.firstFrameFlushed = false;
   }
 
-  // ── Init ──────────────────────────────────────────────────────────────────
-
+  /** Initialise COM + MF and configure the H.264 encoder MFT. */
   async init(): Promise<void> {
-    mfplat.MFStartup(mfplat.MF_VERSION);
-    this.firstFrameFlushed = false;
-    this._createWriter();
-  }
+    startupMf();
+    this.transform = createH264Encoder();
 
-  /** Create SinkWriter with the current byteStream (or create new one) */
-  private _createWriter(): void {
-    if (!this.byteStream) {
-      this.byteStream = mfplat.MFCreateTempFile(
-        mfplat.MF_ACCESSMODE_READWRITE,
-        mfplat.MF_OPENMODE_DELETE_IF_EXIST,
-        mfplat.MF_FILEFLAGS_NONE
-      );
-    }
-
-    // ── Output media type: H.264 ──────────────────────────────────────────
-    const outType = mfplat.MFCreateMediaType();
-    outType.SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video);
-    outType.SetGUID(MF_MT_SUBTYPE, MFVideoFormat_H264);
-    outType.SetUINT32(MF_MT_AVG_BITRATE, this.bitrate);
-    outType.SetUINT32(MF_MT_INTERLACE_MODE, 2); // MFVideoInterlace_Progressive
-    outType.SetUINT64(MF_MT_FRAME_SIZE, (BigInt(this.width) << 32n) | BigInt(this.height));
-    outType.SetUINT64(MF_MT_FRAME_RATE, (BigInt(this.fps) << 32n) | 1n);
-    outType.SetUINT64(MF_MT_PIXEL_ASPECT_RATIO, (1n << 32n) | 1n);
-
-    // ── Input media type: NV12 ────────────────────────────────────────────
-    const inType = mfplat.MFCreateMediaType();
-    inType.SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video);
-    inType.SetGUID(MF_MT_SUBTYPE, MFVideoFormat_NV12);
-    inType.SetUINT32(MF_MT_INTERLACE_MODE, 2);
-    inType.SetUINT64(MF_MT_FRAME_SIZE, (BigInt(this.width) << 32n) | BigInt(this.height));
-    inType.SetUINT64(MF_MT_FRAME_RATE, (BigInt(this.fps) << 32n) | 1n);
-    inType.SetUINT64(MF_MT_PIXEL_ASPECT_RATIO, (1n << 32n) | 1n);
-    inType.SetUINT32(MF_MT_ALL_SAMPLES_INDEPENDENT, 1);
-
-    // ── Sink writer attributes ────────────────────────────────────────────
-    const writerAttrs = mfplat.MFCreateAttributes(2);
-    writerAttrs.SetUINT32(MF_READWRITE_ENABLE_HARDWARE_TRANSFORMS, this.hwAccel ? 1 : 0);
-    writerAttrs.SetUINT32(MF_SINK_WRITER_DISABLE_THROTTLING, 1);
-
-    // Release old writer if exists
-    if (this.writer) {
-      try {
-        const oldWriter = this.writer as ReturnType<
-          typeof mfreadwrite.MFCreateSinkWriterFromMediaSink
-        >;
-        oldWriter.Finalize();
-      } catch {
-        // Ignore finalize errors on old writer
+    try {
+      const attrs = transformGetAttributes(this.transform);
+      if (attrs !== 0n) {
+        try {
+          setUint32(attrs, MF_LOW_LATENCY, 1);
+        } catch {
+          /* optional */
+        }
+        release(attrs);
       }
-      this.writer = null;
+
+      const outType = createMediaType();
+      configureVideoType(
+        outType,
+        MFVideoFormat_H264,
+        this.width,
+        this.height,
+        this.fps,
+        this.bitrate
+      );
+      transformSetOutputType(this.transform, outType);
+      // Sequence header may become available after types are set
+      this.sequenceHeader = getBlob(outType, MF_MT_MPEG_SEQUENCE_HEADER);
+      release(outType);
+
+      const inType = createMediaType();
+      configureVideoType(inType, MFVideoFormat_NV12, this.width, this.height, this.fps);
+      transformSetInputType(this.transform, inType);
+      release(inType);
+
+      // Refresh sequence header from current output type if still missing
+      if (!this.sequenceHeader) {
+        // Some encoders populate MF_MT_MPEG_SEQUENCE_HEADER only after streaming starts
+        this.sequenceHeader = null;
+      }
+
+      // CMSH264EncoderMFT uses fixed stream id 0 — skip GetStreamIDs (can confuse some builds)
+      this.inputStreamId = 0;
+      this.outputStreamId = 0;
+
+      transformProcessMessage(this.transform, MFT_MESSAGE_NOTIFY_BEGIN_STREAMING);
+      transformProcessMessage(this.transform, MFT_MESSAGE_NOTIFY_START_OF_STREAM);
+
+      // Inbox H.264 MFT rejects undersized output buffers with misleading
+      // MF_E_INVALIDSTREAMNUMBER — keep a large fixed ceiling.
+      this.outputBufSize = Math.max(8_000_000, this.width * this.height);
+      this.providesSamples = false;
+      this.outputSample = createSample();
+      {
+        const outBuf = createMemoryBuffer(this.outputBufSize);
+        sampleAddBuffer(this.outputSample, outBuf);
+        release(outBuf);
+      }
+
+      this.started = true;
+
+      const profile = this.width * this.height > 1280 * 720 ? 'Main' : 'Baseline';
+      console.log(
+        `[encoder] H.264 MFT ready — ${this.width}x${this.height} @ ${this.fps}fps` +
+          ` ${this.bitrate / 1000}kbps (${profile}) outBuf=${this.outputBufSize}`
+      );
+    } catch (e) {
+      this.dispose();
+      const msg = e instanceof Error ? e.message : String(e);
+      throw new Error(`[encoder] MFT init failed: ${msg}`);
     }
-
-    // ── Create SinkWriter (in-memory byte stream) ─────────────────────────
-    this.writer = mfreadwrite.MFCreateSinkWriterFromMediaSink(
-      mfreadwrite.MFCreateMPEG4MediaSink(this.byteStream, outType, null),
-      writerAttrs
-    );
-
-    const w = this.writer as ReturnType<typeof mfreadwrite.MFCreateSinkWriterFromMediaSink>;
-    this.streamIndex = w.AddStream(outType);
-    w.SetInputMediaType(this.streamIndex, inType, null);
-    w.BeginWriting();
-
-    console.log(
-      `[encoder] H.264 ready — ${this.width}x${this.height} @ ${this.fps}fps` +
-        ` ${this.bitrate / 1000}kbps ${this.hwAccel ? '(hw)' : '(sw)'}`
-    );
   }
 
-  /** Re-create the SinkWriter after Finalize() to continue encoding */
-  private _recreateWriter(): void {
-    this._createWriter();
+  /** Request an IDR on the next encodeFrame call (e.g. after client auth). */
+  requestKeyframe(): void {
+    this.forceKeyframe = true;
+    this.forceKeyApiTried = false;
   }
-
-  // ── Encode one frame ─────────────────────────────────────────────────────
 
   /**
    * Encode a raw BGRA frame.
-   * Returns Annex-B bytes or null if the encoder hasn't produced output yet
-   * (MF may buffer a few frames before emitting the first NAL units).
+   * Returns Annex-B bytes or null if the encoder needs more input.
    */
   encodeFrame(bgraData: Uint8Array): EncodedFrame | null {
-    if (!this.writer) throw new Error('[encoder] Not initialised — call init() first');
+    if (!this.started || this.transform === 0n) {
+      throw new Error('[encoder] Not initialised — call init() first');
+    }
 
-    // 1. BGRA → NV12
+    const wantKey =
+      this.forceKeyframe || this.frameIndex % this.keyframeInterval === 0 || this.frameIndex === 0;
+
     const nv12 = convertBGRAtoNV12(bgraData, this.width, this.height);
+    const sample = createSample();
+    const buffer = createMemoryBuffer(nv12.byteLength);
+    let pending: Uint8Array | null = null;
+    try {
+      bufferWrite(buffer, nv12);
+      sampleAddBuffer(sample, buffer);
+      sampleSetTime(sample, this.pts);
+      sampleSetDuration(sample, this.frameDuration100ns);
 
-    // 2. Wrap in IMFSample
-    const buf = mfplat.MFCreateMemoryBuffer(nv12.byteLength);
-    const bufPtr = buf.Lock();
-    bufPtr.set(nv12);
-    buf.Unlock(nv12.byteLength, nv12.byteLength);
-
-    const sample = mfplat.MFCreateSample();
-    sample.AddBuffer(buf);
-    sample.SetSampleTime(this.pts);
-    sample.SetSampleDuration(this.frameDuration100ns);
-
-    const isKeyframe = this.frameIndex % this.keyframeInterval === 0;
-    if (isKeyframe) {
-      sample.SetUINT32(mftransform.MFSampleExtension_CleanPoint, 1);
-    }
-
-    // 3. Feed to SinkWriter
-    const w = this.writer as ReturnType<typeof mfreadwrite.MFCreateSinkWriterFromMediaSink>;
-    w.WriteSample(this.streamIndex, sample);
-
-    // 4. Pull encoded output
-    let encodedBuf = this._drainOutput();
-
-    // 5. Force flush on first frame to overcome MP4 muxer buffering
-    if (!this.firstFrameFlushed && this.frameIndex === 0) {
-      try {
-        w.Finalize();
-        // Drain any buffered output after finalize
-        const flushedBuf = this._drainOutput();
-        if (flushedBuf) {
-          encodedBuf = flushedBuf;
-        }
-        // Re-create writer for subsequent frames
-        this._recreateWriter();
-      } catch (e) {
-        console.error('[encoder] First-frame flush error:', e instanceof Error ? e.message : e);
+      // Keep forceKeyframe set until an IDR actually appears; only poke ICodecAPI once
+      if (wantKey && this.forceKeyframe && !this.forceKeyApiTried) {
+        this.forceKeyApiTried = true;
+        codecApiForceKeyframe(this.transform);
       }
-      this.firstFrameFlushed = true;
+
+      // H.264 MFT: pull output before retrying when the transform won't accept more input
+      let inHr = transformProcessInput(this.transform, sample, this.inputStreamId);
+      if (inHr < 0) {
+        for (let i = 0; i < 4; i++) {
+          const pulled = this._pullOne();
+          if (pulled) pending = pulled;
+          else break;
+        }
+        inHr = transformProcessInput(this.transform, sample, this.inputStreamId);
+      }
+      if (inHr < 0) {
+        if (this.frameIndex < 3 || this.frameIndex % 30 === 0) {
+          console.error('[encoder] ProcessInput failed:', formatHResult(inHr));
+        }
+        if (pending) return this._wrapEncoded(pending, wantKey);
+        return null;
+      }
+    } finally {
+      release(buffer);
+      release(sample);
     }
 
-    // Advance counters
     this.pts += this.frameDuration100ns;
     this.frameIndex++;
 
-    if (!encodedBuf) return null;
+    const encoded = this._pullOne() ?? pending;
+    if (!encoded) return null;
+    return this._wrapEncoded(encoded, wantKey);
+  }
+
+  private _wrapEncoded(encoded: Uint8Array, wantKey: boolean): EncodedFrame {
+    const annex = toAnnexB(encoded);
+    // Only mark keyframe when the bitstream actually contains an IDR.
+    // `wantKey` alone must not promote P-frames — WebCodecs rejects that.
+    const isKey = hasIdrNal(annex);
+    if (isKey) {
+      this.forceKeyframe = false;
+      this.forceKeyApiTried = false;
+    }
+    const withHeader =
+      isKey && this.sequenceHeader && !startsWithSps(annex)
+        ? concatBytes(toAnnexB(this.sequenceHeader), annex)
+        : annex;
+
+    if (isKey && !this.sequenceHeader) {
+      this.sequenceHeader = extractSpsPps(withHeader);
+    }
 
     return {
-      data: encodedBuf,
-      keyframe: isKeyframe,
-      timestamp: Number(this.pts / 10_000n), // ms
+      data: withHeader,
+      keyframe: isKey,
+      timestamp: Number(this.pts / 10_000n),
       duration: Number(this.frameDuration100ns / 10_000n),
     };
   }
 
-  /** Pull any available encoded samples from the MF output queue */
-  private _drainOutput(): Uint8Array | null {
-    const w = this.writer as ReturnType<typeof mfreadwrite.MFCreateSinkWriterFromMediaSink>;
+  /** Reset caller-owned output buffer length to 0 before ProcessOutput. */
+  private _resetOutputBuffer(): void {
+    if (this.providesSamples || this.outputSample === 0n) return;
     try {
-      const sample = w.GetOutputSample(this.streamIndex);
-      if (!sample) return null;
-
-      // Concatenate all buffers in the sample
-      const bufCount = sample.GetBufferCount();
-      const parts: Uint8Array[] = [];
-      for (let i = 0; i < bufCount; i++) {
-        const b = sample.GetBufferByIndex(i);
-        const ptr = b.Lock();
-        const len = b.GetCurrentLength();
-        parts.push(new Uint8Array(ptr.buffer, ptr.byteOffset, len));
-        b.Unlock();
+      const buf = sampleGetBufferByIndex(this.outputSample, 0);
+      try {
+        bufferSetCurrentLength(buf, 0);
+      } finally {
+        release(buf);
       }
-      if (parts.length === 0) return null;
-
-      // Merge into single Annex-B buffer
-      const total = parts.reduce((s, p) => s + p.byteLength, 0);
-      const out = new Uint8Array(total);
-      let off = 0;
-      for (const p of parts) {
-        out.set(p, off);
-        off += p.byteLength;
-      }
-      return out;
     } catch (e) {
-      console.error('[encoder] _drainOutput error:', e instanceof Error ? e.message : e);
+      console.error('[encoder] output buffer reset failed:', e instanceof Error ? e.message : e);
+    }
+  }
+
+  private _pullOne(): Uint8Array | null {
+    const outputArg = this.providesSamples ? 0n : this.outputSample;
+    if (!this.providesSamples && outputArg === 0n) return null;
+
+    const result = transformProcessOutput(this.transform, outputArg, this.outputStreamId);
+    if (result.hr >>> 0 === MF_E_TRANSFORM_NEED_MORE_INPUT) return null;
+    if (result.hr < 0) {
+      // Avoid spamming — INVALIDSTREAMNUMBER can appear during startup races
+      if (result.hr >>> 0 !== 0xc00d36b1) {
+        console.error('[encoder] ProcessOutput failed:', formatHResult(result.hr));
+      }
       return null;
+    }
+
+    const sample = result.sample !== 0n ? result.sample : this.outputSample;
+    if (sample === 0n) return null;
+
+    try {
+      const contiguous = sampleConvertToContiguous(sample);
+      try {
+        return bufferRead(contiguous);
+      } finally {
+        release(contiguous);
+      }
+    } catch (e) {
+      console.error('[encoder] output read error:', e instanceof Error ? e.message : e);
+      return null;
+    } finally {
+      if (this.providesSamples && result.sample !== 0n) {
+        release(result.sample);
+      }
+    }
+  }
+
+  private _drainAll(): void {
+    for (let i = 0; i < 16; i++) {
+      const data = this._pullOne();
+      if (!data) break;
     }
   }
 
   /** Flush remaining frames and return any buffered output */
   flush(): EncodedFrame[] {
-    if (!this.writer) return [];
-    const w = this.writer as ReturnType<typeof mfreadwrite.MFCreateSinkWriterFromMediaSink>;
+    if (!this.started || this.transform === 0n) return [];
     const results: EncodedFrame[] = [];
     try {
-      w.Finalize();
+      transformProcessMessage(this.transform, MFT_MESSAGE_COMMAND_DRAIN);
       let buf: Uint8Array | null;
-      while ((buf = this._drainOutput()) !== null) {
+      while ((buf = this._pullOne()) !== null) {
+        const annex = toAnnexB(buf);
         results.push({
-          data: buf,
-          keyframe: false,
+          data: annex,
+          keyframe: hasIdrNal(annex),
           timestamp: Date.now(),
           duration: 0,
         });
@@ -351,16 +495,92 @@ export class H264Encoder {
     return results;
   }
 
-  /** Force flush encoder and return all buffered frames (public API for server) */
+  /** Force flush encoder and return all buffered frames */
   forceFlush(): EncodedFrame[] {
     return this.flush();
   }
 
   dispose() {
-    this.flush();
-    this.writer = null;
-    this.byteStream = null;
-    this.firstFrameFlushed = false;
-    mfplat.MFShutdown?.();
+    try {
+      if (this.transform !== 0n) {
+        try {
+          transformProcessMessage(this.transform, MFT_MESSAGE_COMMAND_FLUSH);
+        } catch {
+          /* ignore */
+        }
+      }
+    } catch {
+      /* ignore */
+    }
+    if (this.outputSample !== 0n) {
+      release(this.outputSample);
+      this.outputSample = 0n;
+    }
+    if (this.transform !== 0n) {
+      release(this.transform);
+      this.transform = 0n;
+    }
+    this.started = false;
+    this.sequenceHeader = null;
+    this.frameIndex = 0;
+    this.pts = 0n;
   }
+}
+
+function startsWithSps(annex: Uint8Array): boolean {
+  for (let i = 0; i + 4 < annex.byteLength; i++) {
+    const is4 = annex[i] === 0 && annex[i + 1] === 0 && annex[i + 2] === 0 && annex[i + 3] === 1;
+    const is3 = annex[i] === 0 && annex[i + 1] === 0 && annex[i + 2] === 1;
+    if (!is3 && !is4) continue;
+    const nalStart = is4 ? i + 4 : i + 3;
+    return ((annex[nalStart] ?? 0) & 0x1f) === 7;
+  }
+  return false;
+}
+
+function extractSpsPps(annex: Uint8Array): Uint8Array | null {
+  const parts: Uint8Array[] = [];
+  let i = 0;
+  while (i + 4 < annex.byteLength) {
+    let sc = 0;
+    if (annex[i] === 0 && annex[i + 1] === 0 && annex[i + 2] === 0 && annex[i + 3] === 1) sc = 4;
+    else if (annex[i] === 0 && annex[i + 1] === 0 && annex[i + 2] === 1) sc = 3;
+    if (sc === 0) {
+      i++;
+      continue;
+    }
+    const nalStart = i + sc;
+    const nalType = (annex[nalStart] ?? 0) & 0x1f;
+    let next = nalStart + 1;
+    while (next + 3 < annex.byteLength) {
+      if (
+        (annex[next] === 0 && annex[next + 1] === 0 && annex[next + 2] === 1) ||
+        (annex[next] === 0 &&
+          annex[next + 1] === 0 &&
+          annex[next + 2] === 0 &&
+          annex[next + 3] === 1)
+      ) {
+        break;
+      }
+      next++;
+    }
+    if (next + 3 >= annex.byteLength) next = annex.byteLength;
+    if (nalType === 7 || nalType === 8) {
+      parts.push(annex.subarray(i, next));
+    }
+    i = next;
+  }
+  if (parts.length === 0) return null;
+  return concatBytes(...parts);
+}
+
+function concatBytes(...parts: Uint8Array[]): Uint8Array {
+  const total = parts.reduce((s, p) => s + p.byteLength, 0);
+  const out = new Uint8Array(total);
+  let off = 0;
+  for (const p of parts) {
+    out.set(p, off);
+    off += p.byteLength;
+  }
+  return out;
 }

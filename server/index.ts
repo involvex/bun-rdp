@@ -66,6 +66,7 @@ async function main() {
 
   const pings = new Map<string, number>();
   const clientIPs = new Map<string, string>();
+  const pendingKeyframeClients = new Set<string>();
 
   transport.on('connect', (id, ip) => {
     pings.set(id, 0);
@@ -74,6 +75,7 @@ async function main() {
   transport.on('disconnect', (id, _ip) => {
     pings.delete(id);
     clientIPs.delete(id);
+    pendingKeyframeClients.delete(id);
   });
 
   transport.on('message', (clientId: string, msg: RdpMessage) => {
@@ -89,6 +91,10 @@ async function main() {
             token: issueToken(sid),
             sessionId: sid,
           } as unknown as RdpMessage);
+          // Late joiners need an IDR — mark client and force next encode to keyframe
+          encoder.requestKeyframe();
+          pendingKeyframeClients.add(clientId);
+          log.info('server', `Client ${clientId} authenticated — keyframe requested`);
         } else {
           const result = verifyToken(msg.token);
           if (result) {
@@ -99,6 +105,9 @@ async function main() {
               token: issueToken(result.sessionId),
               sessionId: result.sessionId,
             } as unknown as RdpMessage);
+            encoder.requestKeyframe();
+            pendingKeyframeClients.add(clientId);
+            log.info('server', `Client ${clientId} authenticated — keyframe requested`);
           } else {
             audit.authFail(ip, clientId);
             transport.recordAuthFail(ip, clientId);
@@ -204,10 +213,15 @@ async function main() {
   // ── Capture + encode loop ─────────────────────────────────────────────────
   let frameCount = 0;
   let skipCount = 0;
-  let firstFrameSent = false;
   const interval = Math.floor(1000 / FPS);
 
   setInterval(() => {
+    // No authenticated viewers → skip capture/encode (IDR is forced on auth)
+    if (transport.authenticatedCount === 0) {
+      skipCount++;
+      return;
+    }
+
     const frame = capture.captureFrame(interval);
     if (!frame) {
       skipCount++;
@@ -223,24 +237,14 @@ async function main() {
 
     const encoded = encoder.encodeFrame(frame.data);
     if (!encoded) {
-      // Encoder may return null for first few frames while buffering
-      // Try to force flush to get initial keyframe
-      if (!firstFrameSent) {
-        const flushed = encoder.forceFlush();
-        for (const ef of flushed) {
-          transport.broadcast({
-            type: MessageType.FRAME,
-            timestamp: Date.now(),
-            width,
-            height,
-            keyframe: ef.keyframe,
-            rects: isFullFrame ? undefined : dirty?.dirtyRects,
-            data: ef.data,
-          });
-          firstFrameSent = true;
-        }
-      }
+      skipCount++;
       return;
+    }
+
+    if (frameCount < 5 || encoded.keyframe || frameCount % FPS === 0) {
+      console.log(
+        `[server] frame ${frameCount} keyframe=${encoded.keyframe} capture=${frame.data.length} encoded=${encoded.data.length}`
+      );
     }
 
     transport.broadcast({
@@ -252,7 +256,7 @@ async function main() {
       rects: isFullFrame ? undefined : dirty?.dirtyRects,
       data: encoded.data,
     });
-    firstFrameSent = true;
+    if (encoded.keyframe) pendingKeyframeClients.clear();
 
     const cursorMsg = cursorCap.poll();
     if (cursorMsg) transport.broadcast(cursorMsg);

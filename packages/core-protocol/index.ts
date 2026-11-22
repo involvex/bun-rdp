@@ -87,8 +87,57 @@ export type RdpMessage =
   | AuthMessage
   | StatsMessage;
 
+/**
+ * Base64-encode bytes without spreading into `String.fromCharCode(...data)`,
+ * which throws on large keyframes (call-stack / arg-limit).
+ */
+export function base64Encode(data: Uint8Array): string {
+  if (typeof Buffer !== 'undefined') {
+    return Buffer.from(data).toString('base64');
+  }
+  const CHUNK = 0x8000;
+  let binary = '';
+  for (let i = 0; i < data.length; i += CHUNK) {
+    const slice = data.subarray(i, i + CHUNK);
+    binary += String.fromCharCode(...slice);
+  }
+  return btoa(binary);
+}
+
+/** Base64-decode into a Uint8Array (chunk-safe). */
+export function base64Decode(str: string): Uint8Array {
+  if (typeof Buffer !== 'undefined') {
+    return new Uint8Array(Buffer.from(str, 'base64'));
+  }
+  const binary = atob(str);
+  const out = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) out[i] = binary.charCodeAt(i);
+  return out;
+}
+
+function prepareMessageForEncode(msg: RdpMessage): RdpMessage {
+  if (msg.type === MessageType.FRAME) {
+    return { ...msg, data: base64Encode(msg.data) as unknown as Uint8Array };
+  }
+  if (msg.type === MessageType.AUDIO) {
+    return { ...msg, data: base64Encode(msg.data) as unknown as Uint8Array };
+  }
+  return msg;
+}
+
+function restoreMessageAfterDecode(msg: RdpMessage): RdpMessage {
+  if (msg.type === MessageType.FRAME && typeof msg.data === 'string') {
+    return { ...msg, data: base64Decode(msg.data) };
+  }
+  if (msg.type === MessageType.AUDIO && typeof msg.data === 'string') {
+    return { ...msg, data: base64Decode(msg.data) };
+  }
+  return msg;
+}
+
 export function encodeMessage(msg: RdpMessage): Uint8Array {
-  const body = new TextEncoder().encode(JSON.stringify(msg));
+  const prepared = prepareMessageForEncode(msg);
+  const body = new TextEncoder().encode(JSON.stringify(prepared));
   const buf = new Uint8Array(4 + body.byteLength);
   new DataView(buf.buffer).setUint32(0, body.byteLength, false);
   buf.set(body, 4);
@@ -96,5 +145,6 @@ export function encodeMessage(msg: RdpMessage): Uint8Array {
 }
 
 export function decodeMessage(buf: Uint8Array): RdpMessage {
-  return JSON.parse(new TextDecoder().decode(buf.slice(4))) as RdpMessage;
+  const parsed = JSON.parse(new TextDecoder().decode(buf.slice(4))) as RdpMessage;
+  return restoreMessageAfterDecode(parsed);
 }

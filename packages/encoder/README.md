@@ -36,13 +36,13 @@ enc.dispose();
 
 ## Config
 
-| Option | Default | Description |
-|---|---|---|
-| `width` / `height` | required | Frame dimensions |
-| `fps` | 30 | Frames per second |
-| `bitrate` | 2 000 000 | Target bitrate (bits/s) |
-| `keyframeInterval` | fps×2 | Keyframe every N frames |
-| `hwAccel` | true | Prefer hardware encoder |
+| Option             | Default   | Description             |
+| ------------------ | --------- | ----------------------- |
+| `width` / `height` | required  | Frame dimensions        |
+| `fps`              | 30        | Frames per second       |
+| `bitrate`          | 2 000 000 | Target bitrate (bits/s) |
+| `keyframeInterval` | fps×2     | Keyframe every N frames |
+| `hwAccel`          | true      | Prefer hardware encoder |
 
 ## Notes
 

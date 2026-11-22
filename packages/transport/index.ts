@@ -134,4 +134,13 @@ export class WsTransport {
   get connectedCount(): number {
     return this.clients.size;
   }
+
+  /** Clients that have completed AUTH (safe to receive FRAME). */
+  get authenticatedCount(): number {
+    let n = 0;
+    for (const c of this.clients.values()) {
+      if (c.authenticated) n++;
+    }
+    return n;
+  }
 }

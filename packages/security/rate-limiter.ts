@@ -50,8 +50,21 @@ export class RateLimiter {
     }
   }
 
+  /** Loopback is exempt — Vite HMR / dual tabs reconnect often in local dev. */
+  private _isLoopback(ip: string): boolean {
+    return (
+      ip === '127.0.0.1' ||
+      ip === '::1' ||
+      ip === 'localhost' ||
+      ip === '0.0.0.0' ||
+      ip.startsWith(':ffff:127.')
+    );
+  }
+
   /** Check + record a new connection attempt. Returns false if denied. */
   checkConnection(ip: string): boolean {
+    if (this._isLoopback(ip)) return true;
+
     const b = this._bucket(ip);
     const now = Date.now();
 

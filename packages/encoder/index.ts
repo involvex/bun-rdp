@@ -15,7 +15,6 @@
  */
 import {
   bufferRead,
-  bufferSetCurrentLength,
   bufferWrite,
   codecApiForceKeyframe,
   configureVideoType,
@@ -25,7 +24,6 @@ import {
   createSample,
   formatHResult,
   getBlob,
-  MF_E_NOTACCEPTING,
   MF_E_TRANSFORM_NEED_MORE_INPUT,
   MF_LOW_LATENCY,
   MF_MT_MPEG_SEQUENCE_HEADER,
@@ -33,13 +31,11 @@ import {
   MFT_MESSAGE_COMMAND_FLUSH,
   MFT_MESSAGE_NOTIFY_BEGIN_STREAMING,
   MFT_MESSAGE_NOTIFY_START_OF_STREAM,
-  MFT_OUTPUT_STREAM_PROVIDES_SAMPLES,
   MFVideoFormat_H264,
   MFVideoFormat_NV12,
   release,
   sampleAddBuffer,
   sampleConvertToContiguous,
-  sampleGetBufferByIndex,
   sampleSetDuration,
   sampleSetTime,
   setUint32,
@@ -375,7 +371,7 @@ export class H264Encoder {
         if (this.frameIndex < 3 || this.frameIndex % 30 === 0) {
           console.error('[encoder] ProcessInput failed:', formatHResult(inHr));
         }
-        if (pending) return this._wrapEncoded(pending, wantKey);
+        if (pending) return this._wrapEncoded(pending);
         return null;
       }
     } finally {
@@ -388,10 +384,10 @@ export class H264Encoder {
 
     const encoded = this._pullOne() ?? pending;
     if (!encoded) return null;
-    return this._wrapEncoded(encoded, wantKey);
+    return this._wrapEncoded(encoded);
   }
 
-  private _wrapEncoded(encoded: Uint8Array, wantKey: boolean): EncodedFrame {
+  private _wrapEncoded(encoded: Uint8Array): EncodedFrame {
     const annex = toAnnexB(encoded);
     // Only mark keyframe when the bitstream actually contains an IDR.
     // `wantKey` alone must not promote P-frames — WebCodecs rejects that.
@@ -415,21 +411,6 @@ export class H264Encoder {
       timestamp: Number(this.pts / 10_000n),
       duration: Number(this.frameDuration100ns / 10_000n),
     };
-  }
-
-  /** Reset caller-owned output buffer length to 0 before ProcessOutput. */
-  private _resetOutputBuffer(): void {
-    if (this.providesSamples || this.outputSample === 0n) return;
-    try {
-      const buf = sampleGetBufferByIndex(this.outputSample, 0);
-      try {
-        bufferSetCurrentLength(buf, 0);
-      } finally {
-        release(buf);
-      }
-    } catch (e) {
-      console.error('[encoder] output buffer reset failed:', e instanceof Error ? e.message : e);
-    }
   }
 
   private _pullOne(): Uint8Array | null {
@@ -463,13 +444,6 @@ export class H264Encoder {
       if (this.providesSamples && result.sample !== 0n) {
         release(result.sample);
       }
-    }
-  }
-
-  private _drainAll(): void {
-    for (let i = 0; i < 16; i++) {
-      const data = this._pullOne();
-      if (!data) break;
     }
   }
 

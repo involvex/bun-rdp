@@ -162,15 +162,8 @@ export class WASAPILoopback {
 
       try {
         // Drain all available capture packets
-        let frames: number;
-        let _flags: number;
-        let data: Float32Array;
-        while (
-          (({
-            frames,
-            flags: _flags,
-            data,
-          } = (
+        while (true) {
+          const { frames, data } = (
             cap as unknown as {
               GetBuffer(): {
                 frames: number;
@@ -178,9 +171,9 @@ export class WASAPILoopback {
                 data: Float32Array;
               };
             }
-          ).GetBuffer()),
-          frames > 0)
-        ) {
+          ).GetBuffer();
+          if (frames <= 0) break;
+
           // Accumulate into pcmBuf
           let src = 0;
           while (src < frames && pcmFilled < FRAME_SIZE) {

@@ -189,16 +189,19 @@ class User32INPUT {
   }
 }
 
+/** Win32 WNDPROC-shaped callback (opaque to the compat layer). */
+type WndProcFn = (...args: never[]) => unknown;
+
 class User32WNDCLASSEXW {
   cbSize: number;
-  lpfnWndProc: Function;
+  lpfnWndProc: WndProcFn;
   lpszClassName: string;
   private _classNameBuf: Uint8Array;
   _buf: Buffer;
 
   constructor(opts: {
     cbSize: number;
-    lpfnWndProc: Function;
+    lpfnWndProc: WndProcFn;
     lpszClassName: string;
   }) {
     this.cbSize = opts.cbSize;

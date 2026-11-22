@@ -78,7 +78,7 @@ class OpusPlayerProcessor extends AudioWorkletProcessor {
   }
 }
 registerProcessor('opus-player', OpusPlayerProcessor);
-`.replace('${OPUS_CHANNELS}', String(OPUS_CHANNELS));
+`; // ${OPUS_CHANNELS} above is interpolated by this template literal
 
 // ─── OpusPlayer ───────────────────────────────────────────────────────────────
 

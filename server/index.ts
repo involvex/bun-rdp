@@ -21,7 +21,7 @@ const AUDIO = process.env.AUDIO !== 'false';
 const TRAY = process.env.BUN_RDP_TRAY !== 'false';
 const HEADLESS = process.env.BUN_RDP_HEADLESS === 'true'; // service mode
 const NO_AUTH = process.env.BUN_RDP_NO_AUTH === 'true' || process.env.BUN_RDP_NO_AUTH === '1'; // dev mode — skip auth
-
+const HOST = process.env.HOST ?? '127.0.0.1';
 // ── CLI flags ─────────────────────────────────────────────────────────────────
 if (process.argv.includes('--gen-secret')) {
   const { randomBytes } = await import('node:crypto');
@@ -184,7 +184,7 @@ async function main() {
     const sid = newSessionId();
     const token = issueOneTimeToken(sid);
     const proto = tls ? 'wss' : 'ws';
-    const shareLink = `${proto}://localhost:${PORT}?token=${token}`;
+    const shareLink = `${proto}://${HOST}:${PORT}?token=${token}`;
 
     const trayIcon = new TrayIcon({
       port: PORT,
@@ -207,7 +207,7 @@ async function main() {
     const sid = newSessionId();
     const token = issueOneTimeToken(sid);
     const proto = tls ? 'wss' : 'ws';
-    console.log(`\n🔗 Share: ${proto}://localhost:${PORT}?token=${token}\n`);
+    console.log(`\n🔗 Share: ${proto}://${HOST}:${PORT}?token=${token}\n`);
   }
 
   // ── Capture + encode loop ─────────────────────────────────────────────────

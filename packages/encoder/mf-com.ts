@@ -12,6 +12,7 @@ import Mfplat, {
   MFVideoFormat_H264,
   MFVideoFormat_NV12,
 } from '@bun-win32/mfplat';
+import { bufferPtr } from '../utils';
 
 const POINTER_SIZE = 8;
 const RELEASE_OFFSET = 0x10;
@@ -133,7 +134,7 @@ function readPointerAt(address: bigint): bigint {
   const ok = kernel32.symbols.ReadProcessMemory(
     currentProcess,
     address,
-    buffer.ptr,
+    bufferPtr(buffer),
     BigInt(POINTER_SIZE),
     null
   );
@@ -199,7 +200,7 @@ export function codecApiForceKeyframe(transform: bigint): boolean {
   const iid = guidBytes(IID_ICodecAPI);
   const out = Buffer.alloc(POINTER_SIZE);
   try {
-    const hr = qiLib.symbols.QueryInterface(transform, iid.ptr, out.ptr);
+    const hr = qiLib.symbols.QueryInterface(transform, bufferPtr(iid), bufferPtr(out));
     if (hr < 0) {
       console.warn('[encoder] ICodecAPI unavailable:', formatHResult(hr));
       return false;
@@ -227,7 +228,7 @@ export function codecApiForceKeyframe(transform: bigint): boolean {
       const variant = Buffer.alloc(24);
       variant.writeUInt16LE(19, 0); // VT_UI4
       variant.writeUInt32LE(1, 8);
-      const hr = setLib.symbols.SetValue(codecApi, prop.ptr, variant.ptr);
+      const hr = setLib.symbols.SetValue(codecApi, bufferPtr(prop), bufferPtr(variant));
       // Inbox CMSH264EncoderMFT often returns E_NOTIMPL — GOP interval still emits IDRs
       if (hr < 0) return false;
       return true;
@@ -245,11 +246,11 @@ export function createH264Encoder(): bigint {
   const iid = guidBytes(IID_IMFTransform);
   const out = Buffer.alloc(POINTER_SIZE);
   const hr = ole32.symbols.CoCreateInstance(
-    clsid.ptr,
+    bufferPtr(clsid),
     null,
     CLSCTX_INPROC_SERVER,
-    iid.ptr,
-    out.ptr
+    bufferPtr(iid),
+    bufferPtr(out)
   );
   checkHr(hr, 'CoCreateInstance(CLSID_CMSH264EncoderMFT)');
   const obj = out.readBigUInt64LE(0);
@@ -260,21 +261,21 @@ export function createH264Encoder(): bigint {
 /** MFCreateMediaType → IMFMediaType pointer. */
 export function createMediaType(): bigint {
   const out = Buffer.alloc(POINTER_SIZE);
-  checkHr(Mfplat.MFCreateMediaType(out.ptr), 'MFCreateMediaType');
+  checkHr(Mfplat.MFCreateMediaType(bufferPtr(out)), 'MFCreateMediaType');
   return out.readBigUInt64LE(0);
 }
 
 /** MFCreateSample → IMFSample pointer. */
 export function createSample(): bigint {
   const out = Buffer.alloc(POINTER_SIZE);
-  checkHr(Mfplat.MFCreateSample(out.ptr), 'MFCreateSample');
+  checkHr(Mfplat.MFCreateSample(bufferPtr(out)), 'MFCreateSample');
   return out.readBigUInt64LE(0);
 }
 
 /** MFCreateMemoryBuffer → IMFMediaBuffer pointer. */
 export function createMemoryBuffer(size: number): bigint {
   const out = Buffer.alloc(POINTER_SIZE);
-  checkHr(Mfplat.MFCreateMemoryBuffer(size, out.ptr), 'MFCreateMemoryBuffer');
+  checkHr(Mfplat.MFCreateMemoryBuffer(size, bufferPtr(out)), 'MFCreateMemoryBuffer');
   return out.readBigUInt64LE(0);
 }
 
@@ -284,7 +285,7 @@ export function setUint32(obj: bigint, key: string, value: number): void {
     SetUINT32: { args: [FFIType.u64, FFIType.ptr, FFIType.u32], ptr: fn, returns: FFIType.i32 },
   });
   try {
-    checkHr(lib.symbols.SetUINT32(obj, guidBytes(key).ptr, value), 'SetUINT32');
+    checkHr(lib.symbols.SetUINT32(obj, bufferPtr(guidBytes(key)), value), 'SetUINT32');
   } finally {
     lib.close();
   }
@@ -296,7 +297,7 @@ export function setUint64(obj: bigint, key: string, value: bigint): void {
     SetUINT64: { args: [FFIType.u64, FFIType.ptr, FFIType.u64], ptr: fn, returns: FFIType.i32 },
   });
   try {
-    checkHr(lib.symbols.SetUINT64(obj, guidBytes(key).ptr, value), 'SetUINT64');
+    checkHr(lib.symbols.SetUINT64(obj, bufferPtr(guidBytes(key)), value), 'SetUINT64');
   } finally {
     lib.close();
   }
@@ -308,7 +309,10 @@ export function setGuid(obj: bigint, key: string, value: string): void {
     SetGUID: { args: [FFIType.u64, FFIType.ptr, FFIType.ptr], ptr: fn, returns: FFIType.i32 },
   });
   try {
-    checkHr(lib.symbols.SetGUID(obj, guidBytes(key).ptr, guidBytes(value).ptr), 'SetGUID');
+    checkHr(
+      lib.symbols.SetGUID(obj, bufferPtr(guidBytes(key)), bufferPtr(guidBytes(value))),
+      'SetGUID'
+    );
   } finally {
     lib.close();
   }
@@ -321,7 +325,7 @@ export function getUint32(obj: bigint, key: string): number | null {
   });
   try {
     const out = Buffer.alloc(4);
-    const hr = lib.symbols.GetUINT32(obj, guidBytes(key).ptr, out.ptr);
+    const hr = lib.symbols.GetUINT32(obj, bufferPtr(guidBytes(key)), bufferPtr(out));
     if (hr < 0) return null;
     return out.readUInt32LE(0);
   } finally {
@@ -343,7 +347,7 @@ export function getBlob(obj: bigint, key: string): Uint8Array | null {
   const keyBuf = guidBytes(key);
   try {
     const sizeOut = Buffer.alloc(4);
-    const sizeHr = sizeLib.symbols.GetBlobSize(obj, keyBuf.ptr, sizeOut.ptr);
+    const sizeHr = sizeLib.symbols.GetBlobSize(obj, bufferPtr(keyBuf), bufferPtr(sizeOut));
     if (sizeHr < 0) return null;
     const size = sizeOut.readUInt32LE(0);
     if (size === 0) return null;
@@ -358,7 +362,13 @@ export function getBlob(obj: bigint, key: string): Uint8Array | null {
     });
     try {
       const written = Buffer.alloc(4);
-      const hr = blobLib.symbols.GetBlob(obj, keyBuf.ptr, data.ptr, size, written.ptr);
+      const hr = blobLib.symbols.GetBlob(
+        obj,
+        bufferPtr(keyBuf),
+        bufferPtr(data),
+        size,
+        bufferPtr(written)
+      );
       if (hr < 0) return null;
       return new Uint8Array(data.subarray(0, written.readUInt32LE(0) || size));
     } finally {
@@ -446,7 +456,7 @@ export function transformGetAttributes(transform: bigint): bigint {
   });
   try {
     const out = Buffer.alloc(POINTER_SIZE);
-    checkHr(lib.symbols.GetAttributes(transform, out.ptr), 'GetAttributes');
+    checkHr(lib.symbols.GetAttributes(transform, bufferPtr(out)), 'GetAttributes');
     return out.readBigUInt64LE(0);
   } finally {
     lib.close();
@@ -468,7 +478,10 @@ export function transformGetOutputStreamInfo(
     },
   });
   try {
-    checkHr(lib.symbols.GetOutputStreamInfo(transform, streamId, info.ptr), 'GetOutputStreamInfo');
+    checkHr(
+      lib.symbols.GetOutputStreamInfo(transform, streamId, bufferPtr(info)),
+      'GetOutputStreamInfo'
+    );
     return {
       size: info.readUInt32LE(0),
       flags: info.readUInt32LE(8),
@@ -495,7 +508,11 @@ export function transformGetStreamIds(transform: bigint): {
   try {
     const inCount = Buffer.alloc(4);
     const outCount = Buffer.alloc(4);
-    const countHr = countLib.symbols.GetStreamCount(transform, inCount.ptr, outCount.ptr);
+    const countHr = countLib.symbols.GetStreamCount(
+      transform,
+      bufferPtr(inCount),
+      bufferPtr(outCount)
+    );
     if (countHr < 0) return { inputIds: [0], outputIds: [0] };
     const nIn = inCount.readUInt32LE(0);
     const nOut = outCount.readUInt32LE(0);
@@ -511,7 +528,13 @@ export function transformGetStreamIds(transform: bigint): {
       },
     });
     try {
-      const idsHr = idsLib.symbols.GetStreamIDs(transform, nIn, inIds.ptr, nOut, outIds.ptr);
+      const idsHr = idsLib.symbols.GetStreamIDs(
+        transform,
+        nIn,
+        bufferPtr(inIds),
+        nOut,
+        bufferPtr(outIds)
+      );
       if (idsHr < 0) return { inputIds: [0], outputIds: [0] };
       const inputIds: number[] = [];
       const outputIds: number[] = [];
@@ -592,7 +615,7 @@ export function transformProcessOutput(
     },
   });
   try {
-    const hr = lib.symbols.ProcessOutput(transform, 0, 1, buf.ptr, statusOut.ptr);
+    const hr = lib.symbols.ProcessOutput(transform, 0, 1, bufferPtr(buf), bufferPtr(statusOut));
     return {
       hr,
       status: buf.readUInt32LE(16) || statusOut.readUInt32LE(0),
@@ -651,7 +674,7 @@ export function sampleGetBufferByIndex(sample: bigint, index = 0): bigint {
   });
   try {
     const out = Buffer.alloc(POINTER_SIZE);
-    checkHr(lib.symbols.GetBufferByIndex(sample, index, out.ptr), 'GetBufferByIndex');
+    checkHr(lib.symbols.GetBufferByIndex(sample, index, bufferPtr(out)), 'GetBufferByIndex');
     return out.readBigUInt64LE(0);
   } finally {
     lib.close();
@@ -683,7 +706,10 @@ export function sampleConvertToContiguous(sample: bigint): bigint {
   });
   try {
     const out = Buffer.alloc(POINTER_SIZE);
-    checkHr(lib.symbols.ConvertToContiguousBuffer(sample, out.ptr), 'ConvertToContiguousBuffer');
+    checkHr(
+      lib.symbols.ConvertToContiguousBuffer(sample, bufferPtr(out)),
+      'ConvertToContiguousBuffer'
+    );
     return out.readBigUInt64LE(0);
   } finally {
     lib.close();
@@ -716,7 +742,10 @@ export function bufferWrite(buffer: bigint, data: Uint8Array): void {
     const maxLen = Buffer.alloc(4);
     const curLen = Buffer.alloc(4);
     const ptrOut = Buffer.alloc(POINTER_SIZE);
-    checkHr(lib.symbols.Lock(buffer, ptrOut.ptr, maxLen.ptr, curLen.ptr), 'Lock');
+    checkHr(
+      lib.symbols.Lock(buffer, bufferPtr(ptrOut), bufferPtr(maxLen), bufferPtr(curLen)),
+      'Lock'
+    );
     const dest = ptrOut.readBigUInt64LE(0);
     if (dest === 0n) throw new Error('IMFMediaBuffer::Lock returned null');
     const capacity = maxLen.readUInt32LE(0);
@@ -728,7 +757,7 @@ export function bufferWrite(buffer: bigint, data: Uint8Array): void {
     const ok = k32Write.symbols.WriteProcessMemory(
       currentProcess,
       dest,
-      src.ptr,
+      bufferPtr(src),
       BigInt(src.byteLength),
       null
     );
@@ -759,14 +788,17 @@ export function bufferRead(buffer: bigint): Uint8Array {
     const maxLen = Buffer.alloc(4);
     const curLen = Buffer.alloc(4);
     const ptrOut = Buffer.alloc(POINTER_SIZE);
-    checkHr(lib.symbols.Lock(buffer, ptrOut.ptr, maxLen.ptr, curLen.ptr), 'Lock');
+    checkHr(
+      lib.symbols.Lock(buffer, bufferPtr(ptrOut), bufferPtr(maxLen), bufferPtr(curLen)),
+      'Lock'
+    );
     const src = ptrOut.readBigUInt64LE(0);
     const length = curLen.readUInt32LE(0) || maxLen.readUInt32LE(0);
     const out = Buffer.alloc(length);
     const ok = kernel32.symbols.ReadProcessMemory(
       currentProcess,
       src,
-      out.ptr,
+      bufferPtr(out),
       BigInt(length),
       null
     );

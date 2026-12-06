@@ -1,15 +1,16 @@
 /**
  * Screen capture — GDI BitBlt primary, DXGI reserved for a later real path.
  *
- * GDI path uses @bun-win32/user32 + @bun-win32/gdi32 directly (handles as bigint,
- * pixel buffers via Buffer.ptr). DXGI Desktop Duplication is not wired yet;
- * the previous stub always "succeeded" with a black frame and blocked GDI.
+ * GDI path uses @bun-win32/user32 + @bun-win32/gdi32 directly (handles as bigint).
+ * Pixel buffers use `ptr()` from bun:ffi — `Buffer.ptr` is undefined in
+ * `bun build --compile` standalone binaries and would segfault GetDIBits at 0x0.
  *
  * Ref: https://learn.microsoft.com/en-us/windows/win32/gdi/capturing-an-image
  */
 import GDI32 from '@bun-win32/gdi32';
 import Kernel32 from '@bun-win32/kernel32';
 import User32 from '@bun-win32/user32';
+import { bufferPtr } from '../utils';
 
 export interface CaptureFrame {
   data: Uint8Array;
@@ -139,8 +140,8 @@ class Gdi32Capture {
         this.hBitmap,
         0,
         this.height,
-        this.bits.ptr,
-        this.bmi.ptr,
+        bufferPtr(this.bits),
+        bufferPtr(this.bmi),
         DIB_RGB_COLORS
       );
       if (lines === 0) {

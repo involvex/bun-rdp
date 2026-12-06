@@ -28,6 +28,7 @@ See Coding Conventions below. Never import across packages except via `index.ts`
 - WebSocket path is `/ws` only; `/` serves the embedded lobby UI.
 - LAN trust tokens are `lan:<instanceId>` and require a recent UDP announce from that private IP.
 - Firewall needs TCP 9001 + UDP 37020 (installer or best-effort `netsh` at startup).
+- Never use `Buffer.ptr` in code that runs in `bun build --compile` — it is undefined there and segfaults. Use `bufferPtr()` from `packages/utils`.
 
 ## Current work
 

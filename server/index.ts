@@ -44,13 +44,12 @@ if (process.argv.includes('--gen-secret')) {
 }
 
 async function main() {
-  // ── Auto-updater (non-blocking) ───────────────────────────────────────────
-  checkForUpdates().catch(() => {});
-
-  // ── Firewall (best-effort) ────────────────────────────────────────────────
-  ensureFirewallRules(PORT, Number(process.env.BUN_RDP_DISCOVERY_PORT ?? DISCOVERY_PORT)).catch(
-    () => {}
-  );
+  // ── Screen capture must be the first Win32 FFI use in --compile builds ────
+  log.info('server', 'Initializing screen capture…');
+  const capture = new ScreenCapture();
+  const backend = capture.init();
+  log.info('server', `Capture: ${backend}`);
+  const { width, height } = capture.dimensions;
 
   // ── TLS ───────────────────────────────────────────────────────────────────
   const tlsCfg = await loadTlsConfig();
@@ -58,13 +57,6 @@ async function main() {
   const httpProto = tls ? 'https' : 'http';
   const wsProto = tls ? 'wss' : 'ws';
   const lobbyUrl = `${httpProto}://127.0.0.1:${PORT}/`;
-
-  // ── Screen capture ────────────────────────────────────────────────────────
-  log.info('server', 'Initializing screen capture…');
-  const capture = new ScreenCapture();
-  const backend = capture.init();
-  log.info('server', `Capture: ${backend}`);
-  const { width, height } = capture.dimensions;
 
   // ── Encoder + ABR ─────────────────────────────────────────────────────────
   log.info('server', 'Initializing H.264 encoder…');
@@ -80,6 +72,11 @@ async function main() {
     initialBitrate: BITRATE,
     onBitrateChange: (br) => log.info('abr', `→ ${(br / 1000).toFixed(0)} kbps`),
   });
+
+  checkForUpdates().catch(() => {});
+  ensureFirewallRules(PORT, Number(process.env.BUN_RDP_DISCOVERY_PORT ?? DISCOVERY_PORT)).catch(
+    () => {}
+  );
 
   // ── Discovery ─────────────────────────────────────────────────────────────
   const discovery = new LanDiscovery({

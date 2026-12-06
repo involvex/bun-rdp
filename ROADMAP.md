@@ -39,8 +39,17 @@
 - [x] biome.json lint + format config
 - [x] package.json scripts (build, release, typecheck, lint, format)
 
+## Phase 6 - Single-binary LAN peers ✅
+
+- [x] Serve embedded lobby UI from Bun.serve (`/` + assets; WS only on `/ws`)
+- [x] UDP LAN discovery (port 37020) + `/api/peers` / `/api/self`
+- [x] LAN trust auth (`lan:<instanceId>` from announcing private IP)
+- [x] Lobby window via Edge `--app=` + shared Win32 message pump
+- [x] `dist/bun-rdp.exe` single artifact; interactive TLS defaults to off
+
 ## Backlog
 
+- In-process WebView2 COM host (drop-in WebView2Loader.dll)
 - WebRTC data channel transport (P2P LAN path, STUN/TURN)
 - Multi-viewer broadcast / view-only mode
 - Session recording (MP4 via mp4muxer)

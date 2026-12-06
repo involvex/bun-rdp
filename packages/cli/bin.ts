@@ -4,9 +4,9 @@
  *
  * Commands:
  *   bun-rdp start          Start server & web-ui dev mode (or production if build exists)
- *   bun-rdp server         Start the RDP server only
+ *   bun-rdp server         Start host + lobby (use --headless for service mode)
  *   bun-rdp client         Start the headless CLI client
- *   bun-rdp build          Build server binary and web-ui bundle
+ *   bun-rdp build          Build single bun-rdp.exe (+ embedded lobby)
  */
 import { $ } from 'bun';
 

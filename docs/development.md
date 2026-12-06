@@ -37,7 +37,7 @@ bun run web-ui
 ```bash
 # Full production build
 bun run build
-# → dist/bun-rdp-server.exe + dist/web-ui/ + dist/*.zip
+# → dist/bun-rdp.exe + dist/web-ui/ + dist/*.zip
 
 # Server binary only
 bun run build:server
@@ -53,7 +53,7 @@ bun run installer
 
 ```powershell
 # Install service
-sc create bun-rdp binPath= "C:\Program Files\bun-rdp\bun-rdp-server.exe" start= auto
+sc create bun-rdp binPath= "C:\Program Files\bun-rdp\bun-rdp.exe" start= auto
 sc description bun-rdp "bun-rdp Remote Desktop Server"
 sc start bun-rdp
 

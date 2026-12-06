@@ -8,6 +8,20 @@
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
     body{background:#0a0a0a;display:flex;flex-direction:column;align-items:center;
          justify-content:center;height:100dvh;overflow:hidden;font-family:system-ui,sans-serif;color:#e0e0e0}
+    #lobby{display:none;flex-direction:column;gap:16px;width:min(420px,92vw);padding:28px 24px}
+    #lobby.visible{display:flex}
+    #lobby h1{font-size:1.4rem;font-weight:650;letter-spacing:-0.02em}
+    #lobby .self{opacity:.7;font-size:13px}
+    #peers{list-style:none;display:flex;flex-direction:column;gap:8px;min-height:48px}
+    #peers li{margin:0}
+    #peers button{width:100%;text-align:left;padding:12px 14px;border-radius:10px;
+      border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);
+      color:#e0e0e0;font:inherit;cursor:pointer}
+    #peers button:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.22)}
+    #peers .empty{opacity:.45;font-size:13px;padding:8px 2px}
+    #peers .meta{opacity:.45;font-size:12px;margin-top:2px}
+    #stream{display:none;width:100%;height:100%;flex-direction:column;align-items:center;justify-content:center}
+    #stream.visible{display:flex}
     #remote{display:block;max-width:100%;max-height:100%;image-rendering:pixelated}
     #hud{position:fixed;top:8px;left:50%;transform:translateX(-50%);
          display:flex;gap:10px;align-items:center;
@@ -18,20 +32,31 @@
     #status{color:#a3e635;font-weight:600;min-width:160px}
     .hud-label{opacity:.45;margin-right:3px}
     #cursor{position:fixed;pointer-events:none;z-index:999}
+    #back{position:fixed;top:8px;left:8px;z-index:101;pointer-events:auto;
+      background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.12);
+      color:#e0e0e0;border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer}
   </style>
 </head>
 <body>
-  <div id="hud">
-    <span id="status">Connecting…</span>
-    <span class="hud-sep">|</span>
-    <span><span class="hud-label">RTT</span><span id="rtt">— ms</span></span>
-    <span class="hud-sep">|</span>
-    <span><span class="hud-label">FPS</span><span id="fps">—</span></span>
-    <span class="hud-sep">|</span>
-    <span><span class="hud-label">BR</span><span id="bitrate">— kbps</span></span>
+  <div id="lobby">
+    <h1>bun-rdp</h1>
+    <p class="self" id="self-info">This PC…</p>
+    <ul id="peers"><li class="empty">Waiting for other PCs on this network.</li></ul>
   </div>
-  <canvas id="remote"></canvas>
-  <img id="cursor" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"/>
+  <div id="stream">
+    <button type="button" id="back">← Peers</button>
+    <div id="hud">
+      <span id="status">Connecting…</span>
+      <span class="hud-sep">|</span>
+      <span><span class="hud-label">RTT</span><span id="rtt">— ms</span></span>
+      <span class="hud-sep">|</span>
+      <span><span class="hud-label">FPS</span><span id="fps">—</span></span>
+      <span class="hud-sep">|</span>
+      <span><span class="hud-label">BR</span><span id="bitrate">— kbps</span></span>
+    </div>
+    <canvas id="remote"></canvas>
+    <img id="cursor" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"/>
+  </div>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

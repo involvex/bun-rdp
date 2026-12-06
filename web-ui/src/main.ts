@@ -9,12 +9,31 @@ import {
 } from '../../packages/core-protocol';
 
 // ── DOM ───────────────────────────────────────────────────────────────────────
+const lobbyEl = document.getElementById('lobby');
+const streamEl = document.getElementById('stream');
+const peersEl = document.getElementById('peers');
+const selfInfoEl = document.getElementById('self-info');
+const backBtn = document.getElementById('back');
 const canvas = document.getElementById('remote') as HTMLCanvasElement;
 const statusEl = document.getElementById('status') as HTMLElement;
 const rttEl = document.getElementById('rtt') as HTMLElement;
 const fpsEl = document.getElementById('fps') as HTMLElement;
 const brEl = document.getElementById('bitrate') as HTMLElement;
 const cursorEl = document.getElementById('cursor') as HTMLImageElement;
+
+interface PeerInfo {
+  ip: string;
+  port: number;
+  instanceId: string;
+  hostname: string;
+}
+
+interface SelfInfo {
+  hostname: string;
+  port: number;
+  instanceId: string;
+  addresses: string[];
+}
 
 // ── State ─────────────────────────────────────────────────────────────────────
 let decoder: WebCodecsDecoder | null = null;
@@ -24,11 +43,96 @@ let lastPing = 0;
 let frameCount = 0;
 let fpsTimer = Date.now();
 let firstFrameDrawn = false;
-/** Avoid re-probing / re-logging when WebCodecs init already failed */
 let decoderInitFailed = false;
+let selfInfo: SelfInfo | null = null;
 
 function setStatus(s: string) {
   if (statusEl) statusEl.textContent = s;
+}
+
+// ── Mode: lobby vs stream ─────────────────────────────────────────────────────
+const params = new URLSearchParams(location.search);
+const SERVER = params.get('server');
+const TOKEN = params.get('token') ?? '';
+const IS_LOBBY = !SERVER;
+
+if (IS_LOBBY) {
+  lobbyEl?.classList.add('visible');
+  streamEl?.classList.remove('visible');
+  void runLobby();
+} else {
+  lobbyEl?.classList.remove('visible');
+  streamEl?.classList.add('visible');
+  runStream(SERVER, TOKEN);
+}
+
+backBtn?.addEventListener('click', () => {
+  location.href = '/';
+});
+
+async function runLobby() {
+  await refreshSelf();
+  await refreshPeers();
+  setInterval(() => {
+    void refreshPeers();
+  }, 1000);
+}
+
+async function refreshSelf() {
+  try {
+    const res = await fetch('/api/self');
+    if (!res.ok) return;
+    selfInfo = (await res.json()) as SelfInfo;
+    if (selfInfoEl && selfInfo) {
+      const addrs = selfInfo.addresses.length ? selfInfo.addresses.join(', ') : 'no LAN IP';
+      selfInfoEl.textContent = `This PC — ${selfInfo.hostname} · :${selfInfo.port} · ${addrs}`;
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
+async function refreshPeers() {
+  if (!peersEl) return;
+  try {
+    const res = await fetch('/api/peers');
+    if (!res.ok) return;
+    const peers = (await res.json()) as PeerInfo[];
+    peersEl.replaceChildren();
+    if (peers.length === 0) {
+      const li = document.createElement('li');
+      li.className = 'empty';
+      li.textContent = 'Waiting for other PCs on this network.';
+      peersEl.appendChild(li);
+      return;
+    }
+    for (const peer of peers) {
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const title = document.createElement('div');
+      title.textContent = peer.hostname;
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.textContent = `${peer.ip}:${peer.port}`;
+      btn.appendChild(title);
+      btn.appendChild(meta);
+      btn.addEventListener('click', () => connectToPeer(peer));
+      li.appendChild(btn);
+      peersEl.appendChild(li);
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
+function connectToPeer(peer: PeerInfo) {
+  const token = selfInfo?.instanceId ? `lan:${selfInfo.instanceId}` : '';
+  const wsUrl = `ws://${peer.ip}:${peer.port}/ws`;
+  const next = new URLSearchParams();
+  next.set('server', wsUrl);
+  if (token) next.set('token', token);
+  location.href = `/?${next.toString()}`;
 }
 
 // ── Cursor overlay ────────────────────────────────────────────────────────────
@@ -60,227 +164,220 @@ function updateCursor(
   });
 }
 
-// ── Clipboard sync ────────────────────────────────────────────────────────────
-document.addEventListener('paste', async (e) => {
-  const text = e.clipboardData?.getData('text/plain');
-  if (text && ws?.readyState === WebSocket.OPEN) {
-    ws.send(
-      encodeMessage({
-        type: MessageType.CLIPBOARD,
-        format: 'text',
-        data: text,
-      })
-    );
-  }
-});
+// ── Stream mode ───────────────────────────────────────────────────────────────
+function runStream(server: string, token: string) {
+  document.addEventListener('paste', async (e) => {
+    const text = e.clipboardData?.getData('text/plain');
+    if (text && ws?.readyState === WebSocket.OPEN) {
+      ws.send(
+        encodeMessage({
+          type: MessageType.CLIPBOARD,
+          format: 'text',
+          data: text,
+        })
+      );
+    }
+  });
 
-// ── WebSocket (with connect timeout + auto-reconnect) ────────────────────────
-const params = new URLSearchParams(location.search);
-const SERVER = params.get('server') ?? `ws://${location.host}/ws`;
-const TOKEN = params.get('token') ?? '';
-const CONNECT_TIMEOUT_MS = 5_000;
-const RECONNECT_MAX_DELAY_MS = 8_000;
+  const CONNECT_TIMEOUT_MS = 5_000;
+  const RECONNECT_MAX_DELAY_MS = 8_000;
+  const IS_DEV = import.meta.env?.DEV ?? false;
 
-const IS_DEV = import.meta.env?.DEV ?? false;
+  let ws: WebSocket | null = null;
+  let reconnectAttempt = 0;
+  let pingTimer: ReturnType<typeof setInterval> | null = null;
+  let connectTimeout: ReturnType<typeof setTimeout> | null = null;
 
-let ws: WebSocket | null = null;
-let reconnectAttempt = 0;
-let pingTimer: ReturnType<typeof setInterval> | null = null;
-let connectTimeout: ReturnType<typeof setTimeout> | null = null;
+  attachInputCapture(canvas, (data) => {
+    if (ws?.readyState === WebSocket.OPEN) ws.send(data);
+  });
 
-attachInputCapture(canvas, (data) => {
-  if (ws?.readyState === WebSocket.OPEN) ws.send(data);
-});
-
-function clearTimers() {
-  if (pingTimer !== null) {
-    clearInterval(pingTimer);
-    pingTimer = null;
-  }
-  if (connectTimeout !== null) {
-    clearTimeout(connectTimeout);
-    connectTimeout = null;
-  }
-}
-
-function armConnectTimeout(socket: WebSocket) {
-  clearTimers();
-  connectTimeout = setTimeout(() => {
-    if (socket.readyState !== WebSocket.OPEN) socket.close();
-  }, CONNECT_TIMEOUT_MS);
-}
-
-function scheduleReconnect() {
-  // Dev still backs off — hammering the proxy trips rate limits / fills logs
-  const delay = Math.min(1000 * 2 ** reconnectAttempt, RECONNECT_MAX_DELAY_MS);
-  reconnectAttempt++;
-  setStatus(`Disconnected ❌ — retrying in ${(delay / 1000).toFixed(1)}s`);
-  setTimeout(() => connect(reconnectAttempt), delay);
-}
-
-function connect(attempt = 0) {
-  setStatus(attempt === 0 ? 'Connecting…' : `Reconnecting (${attempt + 1})…`);
-  firstFrameDrawn = false;
-  decoderInitFailed = false;
-  const socket = new WebSocket(SERVER);
-  ws = socket;
-  socket.binaryType = 'arraybuffer';
-  armConnectTimeout(socket);
-
-  socket.onopen = async () => {
+  function clearTimers() {
+    if (pingTimer !== null) {
+      clearInterval(pingTimer);
+      pingTimer = null;
+    }
     if (connectTimeout !== null) {
       clearTimeout(connectTimeout);
       connectTimeout = null;
     }
-    setStatus('Authenticating…');
-    socket.send(encodeMessage({ type: MessageType.AUTH, token: TOKEN }));
+  }
 
-    if (audioPlayer === null && (await isOpusSupported())) {
-      audioPlayer = new OpusPlayer();
-      await audioPlayer.init();
-    }
-    await audioPlayer?.resume();
-
-    pingTimer = setInterval(() => {
-      lastPing = Date.now();
-      if (socket.readyState === WebSocket.OPEN) {
-        socket.send(encodeMessage({ type: MessageType.PING, timestamp: lastPing }));
-      }
-    }, 2000);
-  };
-
-  socket.onclose = (e) => {
+  function armConnectTimeout(socket: WebSocket) {
     clearTimers();
-    if (IS_DEV && e.code === 1006) {
-      setStatus('Disconnected (server restart?)');
-    } else {
-      setStatus(`Disconnected (code: ${e.code})`);
-    }
-    decoder?.dispose();
-    decoder = null;
-    ctx2d = null;
-    scheduleReconnect();
-  };
-  socket.onerror = () => {
-    if (!IS_DEV) setStatus('Error ❌');
-  };
+    connectTimeout = setTimeout(() => {
+      if (socket.readyState !== WebSocket.OPEN) socket.close();
+    }, CONNECT_TIMEOUT_MS);
+  }
 
-  socket.onmessage = async ({ data }) => {
-    const msg = decodeMessage(new Uint8Array(data as ArrayBuffer));
+  function scheduleReconnect() {
+    const delay = Math.min(1000 * 2 ** reconnectAttempt, RECONNECT_MAX_DELAY_MS);
+    reconnectAttempt++;
+    setStatus(`Disconnected ❌ — retrying in ${(delay / 1000).toFixed(1)}s`);
+    setTimeout(() => connect(reconnectAttempt), delay);
+  }
 
-    switch (msg.type) {
-      case MessageType.FRAME: {
-        frameCount++;
-        if (Date.now() - fpsTimer >= 1000) {
-          if (fpsEl) fpsEl.textContent = `${frameCount} fps`;
-          frameCount = 0;
-          fpsTimer = Date.now();
+  function connect(attempt = 0) {
+    setStatus(attempt === 0 ? 'Connecting…' : `Reconnecting (${attempt + 1})…`);
+    firstFrameDrawn = false;
+    decoderInitFailed = false;
+    const socket = new WebSocket(server);
+    ws = socket;
+    socket.binaryType = 'arraybuffer';
+    armConnectTimeout(socket);
+
+    socket.onopen = async () => {
+      if (connectTimeout !== null) {
+        clearTimeout(connectTimeout);
+        connectTimeout = null;
+      }
+      setStatus('Authenticating…');
+      socket.send(encodeMessage({ type: MessageType.AUTH, token }));
+
+      if (audioPlayer === null && (await isOpusSupported())) {
+        audioPlayer = new OpusPlayer();
+        await audioPlayer.init();
+      }
+      await audioPlayer?.resume();
+
+      pingTimer = setInterval(() => {
+        lastPing = Date.now();
+        if (socket.readyState === WebSocket.OPEN) {
+          socket.send(encodeMessage({ type: MessageType.PING, timestamp: lastPing }));
         }
+      }, 2000);
+    };
 
-        if (!decoder) {
-          if (decoderInitFailed) break;
+    socket.onclose = (e) => {
+      clearTimers();
+      if (IS_DEV && e.code === 1006) {
+        setStatus('Disconnected (server restart?)');
+      } else {
+        setStatus(`Disconnected (code: ${e.code})`);
+      }
+      decoder?.dispose();
+      decoder = null;
+      ctx2d = null;
+      scheduleReconnect();
+    };
+    socket.onerror = () => {
+      if (!IS_DEV) setStatus('Error ❌');
+    };
 
-          setStatus('Init decoder…');
-          console.log('[web-ui] First frame received:', {
-            width: msg.width,
-            height: msg.height,
-            keyframe: msg.keyframe,
-            dataSize: msg.data.length,
-          });
+    socket.onmessage = async ({ data }) => {
+      const msg = decodeMessage(new Uint8Array(data as ArrayBuffer));
 
-          const webCodecsOk = await isWebCodecsSupported();
-          if (!webCodecsOk) {
-            decoderInitFailed = true;
-            setStatus('WebCodecs unsupported ❌');
-            console.error('[web-ui] WebCodecs H.264 not supported in this browser');
-            break;
+      switch (msg.type) {
+        case MessageType.FRAME: {
+          frameCount++;
+          if (Date.now() - fpsTimer >= 1000) {
+            if (fpsEl) fpsEl.textContent = `${frameCount} fps`;
+            frameCount = 0;
+            fpsTimer = Date.now();
           }
 
-          // Canvas2D only — do not mix with WebGPU on the same canvas
-          ctx2d = canvas.getContext('2d');
-          if (!ctx2d) {
-            setStatus('Canvas2D unavailable ❌');
-            break;
-          }
-          canvas.width = msg.width;
-          canvas.height = msg.height;
+          if (!decoder) {
+            if (decoderInitFailed) break;
 
-          decoder = new WebCodecsDecoder({
-            canvas,
-            onFrame: (frame) => {
-              try {
-                ctx2d?.drawImage(frame, 0, 0);
-                if (!firstFrameDrawn) {
-                  firstFrameDrawn = true;
-                  setStatus('Streaming ✅');
-                  console.log(
-                    '[web-ui] First frame drawn:',
-                    frame.displayWidth,
-                    'x',
-                    frame.displayHeight
-                  );
+            setStatus('Init decoder…');
+            console.log('[web-ui] First frame received:', {
+              width: msg.width,
+              height: msg.height,
+              keyframe: msg.keyframe,
+              dataSize: msg.data.length,
+            });
+
+            const webCodecsOk = await isWebCodecsSupported();
+            if (!webCodecsOk) {
+              decoderInitFailed = true;
+              setStatus('WebCodecs unsupported ❌');
+              console.error('[web-ui] WebCodecs H.264 not supported in this browser');
+              break;
+            }
+
+            ctx2d = canvas.getContext('2d');
+            if (!ctx2d) {
+              setStatus('Canvas2D unavailable ❌');
+              break;
+            }
+            canvas.width = msg.width;
+            canvas.height = msg.height;
+
+            decoder = new WebCodecsDecoder({
+              canvas,
+              onFrame: (frame) => {
+                try {
+                  ctx2d?.drawImage(frame, 0, 0);
+                  if (!firstFrameDrawn) {
+                    firstFrameDrawn = true;
+                    setStatus('Streaming ✅');
+                    console.log(
+                      '[web-ui] First frame drawn:',
+                      frame.displayWidth,
+                      'x',
+                      frame.displayHeight
+                    );
+                  }
+                } finally {
+                  frame.close();
                 }
-              } finally {
-                frame.close();
-              }
-            },
-            onError: (e) => {
-              console.error('[web-ui] Decoder error:', e);
-              // Transient Edge configure rejects are retried on the next IDR
-              if (!firstFrameDrawn) {
-                setStatus('Decoder recovering…');
-              } else {
-                setStatus('Decoder error ❌');
-              }
-            },
-          });
-          await decoder.init(msg.width, msg.height);
-          setStatus('Waiting for decode…');
+              },
+              onError: (e) => {
+                console.error('[web-ui] Decoder error:', e);
+                if (!firstFrameDrawn) {
+                  setStatus('Decoder recovering…');
+                } else {
+                  setStatus('Decoder error ❌');
+                }
+              },
+            });
+            await decoder.init(msg.width, msg.height);
+            setStatus('Waiting for decode…');
+          }
+
+          await decoder?.decode(msg.data, msg.keyframe, msg.timestamp);
+          break;
         }
 
-        // Decoder ignores non-IDR until configured (server keyframe flag can lie)
-        await decoder?.decode(msg.data, msg.keyframe, msg.timestamp);
-        break;
-      }
-
-      case MessageType.AUDIO: {
-        audioPlayer?.decode(msg.data, msg.timestamp);
-        break;
-      }
-
-      case MessageType.CURSOR: {
-        updateCursor(msg.x, msg.y, msg.hotX, msg.hotY, msg.width, msg.height, msg.data);
-        break;
-      }
-
-      case MessageType.CLIPBOARD: {
-        if (msg.format === 'text') {
-          navigator.clipboard?.writeText(msg.data).catch(() => {});
+        case MessageType.AUDIO: {
+          audioPlayer?.decode(msg.data, msg.timestamp);
+          break;
         }
-        break;
-      }
 
-      case MessageType.PING: {
-        const rtt = Date.now() - lastPing;
-        if (rttEl) rttEl.textContent = `${rtt} ms`;
-        break;
-      }
+        case MessageType.CURSOR: {
+          updateCursor(msg.x, msg.y, msg.hotX, msg.hotY, msg.width, msg.height, msg.data);
+          break;
+        }
 
-      case MessageType.AUTH: {
-        reconnectAttempt = 0;
-        if (!firstFrameDrawn) setStatus('Connected — waiting for video…');
-        break;
-      }
+        case MessageType.CLIPBOARD: {
+          if (msg.format === 'text') {
+            navigator.clipboard?.writeText(msg.data).catch(() => {});
+          }
+          break;
+        }
 
-      case MessageType.STATS: {
-        const s = msg as unknown as StatsMessage;
-        if (brEl) brEl.textContent = `${(s.bitrate / 1000).toFixed(0)} kbps`;
-        if (fpsEl) fpsEl.textContent = `${s.fps} fps`;
-        if (rttEl) rttEl.textContent = `${s.rttMs} ms`;
-        break;
+        case MessageType.PING: {
+          const rtt = Date.now() - lastPing;
+          if (rttEl) rttEl.textContent = `${rtt} ms`;
+          break;
+        }
+
+        case MessageType.AUTH: {
+          reconnectAttempt = 0;
+          if (!firstFrameDrawn) setStatus('Connected — waiting for video…');
+          break;
+        }
+
+        case MessageType.STATS: {
+          const s = msg as unknown as StatsMessage;
+          if (brEl) brEl.textContent = `${(s.bitrate / 1000).toFixed(0)} kbps`;
+          if (fpsEl) fpsEl.textContent = `${s.fps} fps`;
+          if (rttEl) rttEl.textContent = `${s.rttMs} ms`;
+          break;
+        }
       }
-    }
-  };
+    };
+  }
+
+  connect();
 }
-
-connect();

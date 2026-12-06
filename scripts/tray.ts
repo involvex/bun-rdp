@@ -2,14 +2,15 @@
  * System-tray icon — bun-win32 Shell_NotifyIcon
  *
  * Shows a tray icon with a context menu:
- *   • Open web-ui    — opens browser to https://localhost:<PORT>
+ *   • Open lobby     — opens browser to the local UI
  *   • Copy link      — copies share link to clipboard
  *   • Status         — shows connection count balloon
  *   • Stop server    — graceful shutdown
  *
- * Runs in the same process as the server (no separate window).
+ * Shares the Win32 message pump with packages/win32-pump.
  */
 import { Kernel32, Shell32, User32 } from '../packages/win32-compat';
+import { releaseMessagePump, retainMessagePump } from '../packages/win32-pump';
 
 const WM_APP_TRAY = 0x8001; // custom WM message for tray callbacks
 const ID_TRAY = 1;
@@ -22,6 +23,8 @@ const MENU_STOP = 1004;
 
 export interface TrayConfig {
   port: number;
+  /** Full lobby URL (http or https) */
+  lobbyUrl?: string;
   getConnCount: () => number;
   getShareLink: () => string;
   onStop: () => void;
@@ -77,21 +80,15 @@ export class TrayIcon {
     Shell32.Shell_NotifyIconW(Shell32.NIM_ADD, nid);
 
     this.running = true;
-    this._messageLoop();
+    retainMessagePump();
     console.log('[tray] System-tray icon active');
   }
 
-  private _messageLoop(): void {
-    const msg = new User32.MSG();
-    const tick = () => {
-      if (!this.running) return;
-      while (User32.PeekMessageW(msg, null, 0, 0, User32.PM_REMOVE)) {
-        User32.TranslateMessage(msg);
-        User32.DispatchMessageW(msg);
-      }
-      setTimeout(tick, 50);
-    };
-    tick();
+  /**
+   * Show a balloon notification (e.g. new LAN session).
+   */
+  notify(title: string, text: string): void {
+    this._balloon(title, text);
   }
 
   private _wndProc(hwnd: unknown, msg: number, wp: unknown, lp: unknown): number {
@@ -117,17 +114,17 @@ export class TrayIcon {
   private _showMenu(): void {
     const count = this.cfg.getConnCount();
     const hMenu = User32.CreatePopupMenu();
-    User32.AppendMenuW(hMenu, User32.MF_STRING, MENU_OPEN, '🌐  Open web-ui');
-    User32.AppendMenuW(hMenu, User32.MF_STRING, MENU_COPY, '🔗  Copy share link');
+    User32.AppendMenuW(hMenu, User32.MF_STRING, MENU_OPEN, 'Open lobby');
+    User32.AppendMenuW(hMenu, User32.MF_STRING, MENU_COPY, 'Copy share link');
     User32.AppendMenuW(hMenu, User32.MF_SEPARATOR, 0, null);
     User32.AppendMenuW(
       hMenu,
       User32.MF_STRING | User32.MF_GRAYED,
       MENU_STATUS,
-      `👥  ${count} client${count !== 1 ? 's' : ''} connected`
+      `${count} client${count !== 1 ? 's' : ''} connected`
     );
     User32.AppendMenuW(hMenu, User32.MF_SEPARATOR, 0, null);
-    User32.AppendMenuW(hMenu, User32.MF_STRING, MENU_STOP, '⏹  Stop server');
+    User32.AppendMenuW(hMenu, User32.MF_STRING, MENU_STOP, 'Stop server');
 
     const pt = new User32.POINT();
     User32.GetCursorPos(pt);
@@ -151,7 +148,7 @@ export class TrayIcon {
   }
 
   private _openBrowser(): void {
-    const url = `https://localhost:${this.cfg.port}`;
+    const url = this.cfg.lobbyUrl ?? `http://127.0.0.1:${this.cfg.port}/`;
     Shell32.ShellExecuteW(null, 'open', url, null, null, 1);
   }
 
@@ -198,6 +195,7 @@ export class TrayIcon {
   dispose(): void {
     if (!this.running) return;
     this.running = false;
+    releaseMessagePump();
     const nid = new Shell32.NOTIFYICONDATAW({
       cbSize: Shell32.sizeof_NOTIFYICONDATAW,
       hWnd: this.hwnd,

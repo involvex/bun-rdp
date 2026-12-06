@@ -35,6 +35,7 @@ _Not RDP — your own protocol, your own stack._
 | **Dirty Rects**      | DXGI `GetFrameDirtyRects` — ~70–85% bandwidth saving on idle |
 | **Adaptive Bitrate** | AIMD controller, p95-RTT based                               |
 | **Packaging**        | `bun build --compile` → single `.exe`, NSIS installer        |
+| **LAN discovery**    | UDP announce on the local network — click a peer to connect  |
 | **Auto-update**      | GitHub Releases API, atomic binary replace                   |
 | **System Tray**      | `Shell_NotifyIcon` with context menu + balloon notifications |
 | **Session API**      | WTSAPI32 — enumerate, query, disconnect, logoff sessions     |
@@ -179,7 +180,7 @@ bun run web-ui
 
 ```bash
 bun run build
-# → dist/bun-rdp-server.exe   (standalone binary, ~15 MB)
+# → dist/bun-rdp.exe   (single binary: host + lobby + LAN discovery)
 # → dist/web-ui/              (static browser client)
 # → dist/bun-rdp-1.0.0-win-x64.zip
 

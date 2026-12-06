@@ -5,6 +5,45 @@ how bun-rdp is structured, what conventions to follow, and where to add new feat
 
 ---
 
+## Commands
+
+- `bun run server` — start host (interactive lobby + discovery; TLS off by default)
+- `bun run server:prod` — start with share-link printed
+- `BUN_RDP_HEADLESS=true bun run server` — host only, no lobby window
+- `bun run build` — Vite embed + `bun build --compile` → `dist/bun-rdp.exe`
+- `bun test` — unit tests (e.g. discovery packets)
+- `bun run typecheck` / `bun run lint`
+
+## Layout
+
+See Repository Layout below. New packages: `discovery`, `firewall`, `webview`, `win32-pump`.
+
+## Conventions
+
+See Coding Conventions below. Never import across packages except via `index.ts`.
+
+## Gotchas
+
+- Interactive mode defaults `BUN_RDP_TLS=off` so the lobby can open `ws://` peers; headless can set `auto`.
+- WebSocket path is `/ws` only; `/` serves the embedded lobby UI.
+- LAN trust tokens are `lan:<instanceId>` and require a recent UDP announce from that private IP.
+- Firewall needs TCP 9001 + UDP 37020 (installer or best-effort `netsh` at startup).
+
+## Current work
+
+See [ROADMAP.md](ROADMAP.md) — single-binary LAN peers (discovery + lobby).
+
+## Learned preferences
+
+- Prefer one compiled `.exe` that both hosts and views; no separate Vite process for LAN use.
+
+## Learned workspace facts
+
+- Capture skips encode when `authenticatedCount === 0`.
+- `Bun.WebView` is headless-only (Bun 1.3); lobby uses Edge `--app=` with shared Win32 pump.
+
+---
+
 ## Stack & Runtime
 
 | Layer        | Technology                                                         |
@@ -202,6 +241,8 @@ test('mergeRects merges overlapping rects', () => {
 | `packages/encoder/index.ts`        | H.264 MF pipeline                         |
 | `packages/screen-capture/index.ts` | DXGI/GDI32 capture                        |
 | `packages/auth/index.ts`           | Token issue/verify/refresh                |
+| `packages/discovery/index.ts`      | UDP LAN peer announce / listen            |
+| `packages/webview/index.ts`        | Lobby window (Edge --app / WebView2)      |
 | `ROADMAP.md`                       | What's done and what's next               |
 | `docs/`                            | Full technical documentation              |
 

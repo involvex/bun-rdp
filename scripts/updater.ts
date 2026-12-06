@@ -11,6 +11,8 @@
  *   BUN_RDP_REPO=involvex/bun-rdp  — override repo slug
  */
 
+import { existsSync } from 'node:fs';
+
 const REPO = process.env.BUN_RDP_REPO ?? 'involvex/bun-rdp';
 const AUTO_UPDATE = process.env.BUN_RDP_AUTO_UPDATE !== 'false';
 const CURRENT = process.env.npm_package_version ?? '0.1.0';
@@ -64,7 +66,10 @@ async function extractAndReplace(zipPath: string): Promise<void> {
   }
 
   // Replace current .exe (rename trick — Windows locks running binaries)
-  const newExe = `${tmpDir}/bun-rdp-server.exe`;
+  // Prefer new single-binary name; fall back to legacy zip layout
+  const newExe = existsSync(`${tmpDir}/bun-rdp.exe`)
+    ? `${tmpDir}/bun-rdp.exe`
+    : `${tmpDir}/bun-rdp-server.exe`;
   const selfExe = process.execPath;
   const oldExe = `${selfExe}.old`;
 

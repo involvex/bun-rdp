@@ -1,7 +1,6 @@
 ; bun-rdp NSIS Installer
 ; Requires NSIS >= 3.09 and the following in dist/:
-;   bun-rdp-server.exe
-;   web-ui\**\*
+;   bun-rdp.exe
 ;
 ; Build: makensis installer/bun-rdp.nsi
 
@@ -9,7 +8,7 @@
 !define APP_VERSION   "1.0.0"
 !define APP_PUBLISHER "involvex"
 !define APP_URL       "https://github.com/involvex/bun-rdp"
-!define EXE_NAME      "bun-rdp-server.exe"
+!define EXE_NAME      "bun-rdp.exe"
 !define SERVICE_NAME  "bun-rdp"
 !define INSTALL_DIR   "$PROGRAMFILES64\bun-rdp"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\bun-rdp"
@@ -71,9 +70,10 @@ Section "Main" SEC_MAIN
   CreateShortcut  "$SMPROGRAMS\bun-rdp\bun-rdp.lnk" "$INSTDIR\${EXE_NAME}"
   CreateShortcut  "$SMPROGRAMS\bun-rdp\Uninstall.lnk" "$INSTDIR\Uninstall.exe"
 
-  ; Windows Firewall rule
-  DetailPrint "Adding firewall rule…"
+  ; Windows Firewall rules (TCP stream + UDP LAN discovery)
+  DetailPrint "Adding firewall rules…"
   nsExec::Exec 'netsh advfirewall firewall add rule name="bun-rdp" dir=in action=allow protocol=TCP localport=9001'
+  nsExec::Exec 'netsh advfirewall firewall add rule name="bun-rdp-discovery" dir=in action=allow protocol=UDP localport=37020'
 
   ; Install Windows service (optional)
   StrCmp $InstallService ${BST_CHECKED} 0 skip_service
@@ -100,6 +100,7 @@ Section "Uninstall"
   nsExec::Exec 'sc stop "${SERVICE_NAME}"'
   nsExec::Exec 'sc delete "${SERVICE_NAME}"'
   nsExec::Exec 'netsh advfirewall firewall delete rule name="bun-rdp"'
+  nsExec::Exec 'netsh advfirewall firewall delete rule name="bun-rdp-discovery"'
   RMDir /r "$INSTDIR"
   RMDir /r "$SMPROGRAMS\bun-rdp"
   DeleteRegKey HKLM "Software\bun-rdp"

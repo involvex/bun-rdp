@@ -15,11 +15,21 @@ export interface TransportClient {
   connectedAt: number;
 }
 
+export interface TransportHttpHandlers {
+  /** GET /api/peers → JSON peer list */
+  getPeers?: () => unknown;
+  /** GET /api/self → JSON self info */
+  getSelf?: () => unknown;
+  /** Serve embedded/static UI assets; return null for 404 */
+  serveStatic?: (path: string) => Response | null;
+}
+
 export class WsTransport {
   private clients = new Map<ClientId, TransportClient>();
   private onMessage?: (id: ClientId, msg: RdpMessage) => void;
   private onConnect?: (id: ClientId, ip: string) => void;
   private onDisconnect?: (id: ClientId, ip: string) => void;
+  private httpHandlers: TransportHttpHandlers = {};
 
   private allowlist = new IPAllowlist();
   private limiter = new RateLimiter();
@@ -30,6 +40,13 @@ export class WsTransport {
     private tls?: TLSOptions,
     private hostname = process.env.BUN_RDP_HOST ?? '0.0.0.0'
   ) {}
+
+  /**
+   * Register HTTP API handlers for lobby (/api/peers, /api/self).
+   */
+  setHttpHandlers(handlers: TransportHttpHandlers): void {
+    this.httpHandlers = handlers;
+  }
 
   start(): void {
     Bun.serve<{ id: ClientId; ip: string }>({
@@ -65,35 +82,52 @@ export class WsTransport {
         },
       },
       fetch: (req, server) => {
-        // Extract real IP (supports X-Forwarded-For behind reverse proxy)
         const ip =
           req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
           req.headers.get('x-real-ip') ??
           server.requestIP(req)?.address ??
           '0.0.0.0';
 
-        // IP allowlist check
         if (!this.allowlist.isAllowed(ip)) {
           this.audit.ipBlocked(ip);
           return new Response('Forbidden', { status: 403 });
         }
 
-        // Rate limit check
-        if (!this.limiter.checkConnection(ip)) {
-          this.audit.rateLimited(ip, 'connection flood');
-          return new Response('Too Many Requests', { status: 429 });
+        const url = new URL(req.url);
+        const path = url.pathname;
+
+        // WebSocket upgrade — only /ws
+        if (path === '/ws') {
+          if (!this.limiter.checkConnection(ip)) {
+            this.audit.rateLimited(ip, 'connection flood');
+            return new Response('Too Many Requests', { status: 429 });
+          }
+          const id = crypto.randomUUID();
+          if (server.upgrade(req, { data: { id, ip } })) return undefined as unknown as Response;
+          return new Response('Expected WebSocket', { status: 400 });
         }
 
-        const id = crypto.randomUUID();
-        if (server.upgrade(req, { data: { id, ip } })) return;
-        return new Response(this.tls ? 'bun-rdp (TLS)' : 'bun-rdp', {
-          status: 200,
-        });
+        // Lobby API
+        if (path === '/api/peers' && req.method === 'GET') {
+          const body = this.httpHandlers.getPeers?.() ?? [];
+          return Response.json(body);
+        }
+        if (path === '/api/self' && req.method === 'GET') {
+          const body = this.httpHandlers.getSelf?.() ?? {};
+          return Response.json(body);
+        }
+
+        // Embedded static UI
+        const asset = this.httpHandlers.serveStatic?.(path) ?? null;
+        if (asset) return asset;
+
+        return new Response('Not Found', { status: 404 });
       },
     });
 
     const proto = this.tls ? 'wss' : 'ws';
-    console.log(`[transport] ${proto}://localhost:${this.port}`);
+    console.log(`[transport] ${proto}://localhost:${this.port}/ws`);
+    console.log(`[transport] UI  http${this.tls ? 's' : ''}://localhost:${this.port}/`);
   }
 
   send(clientId: ClientId, msg: RdpMessage): void {

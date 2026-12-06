@@ -2,7 +2,7 @@ import { decodeMessage, encodeMessage, MessageType } from '../packages/core-prot
 import { isWebCodecsSupported, WebCodecsDecoder } from './renderer/webcodecs';
 
 // Pin IPv4 — avoids Windows resolving localhost to ::1 against an IPv4-only listener
-const SERVER = process.env.SERVER ?? 'ws://127.0.0.1:9001';
+const SERVER = process.env.SERVER ?? 'ws://127.0.0.1:9001/ws';
 const TOKEN = process.env.TOKEN ?? '';
 
 const IS_DEV = import.meta.env?.DEV ?? process.env.NODE_ENV === 'development';

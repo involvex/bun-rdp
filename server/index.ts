@@ -1,27 +1,41 @@
+import { hostname as osHostname } from 'node:os';
 import { AdaptiveBitrateController } from '../packages/adaptive-bitrate';
 import { WASAPILoopback } from '../packages/audio';
 import { issueOneTimeToken, issueToken, newSessionId, verifyToken } from '../packages/auth';
 import { ClipboardMonitor } from '../packages/clipboard';
 import { MessageType, type RdpMessage } from '../packages/core-protocol';
 import { CursorCapture } from '../packages/cursor';
+import { DISCOVERY_PORT, isPrivateOrLoopback, LanDiscovery } from '../packages/discovery';
 import { H264Encoder } from '../packages/encoder';
+import { ensureFirewallRules } from '../packages/firewall';
 import { sendKeyboardInput, sendMouseMove, sendMouseWheel } from '../packages/input';
 import { ScreenCapture } from '../packages/screen-capture';
 import { DirtyRectTracker } from '../packages/screen-capture/dirty-rect';
 import { loadTlsConfig } from '../packages/tls';
 import { WsTransport } from '../packages/transport';
 import { log } from '../packages/utils';
+import { openLobby } from '../packages/webview';
 import { TrayIcon } from '../scripts/tray';
 import { checkForUpdates } from '../scripts/updater';
+import { serveEmbedded } from './embedded-assets';
 
 const PORT = Number(process.env.PORT ?? 9001);
 const FPS = Number(process.env.FPS ?? 30);
 const BITRATE = Number(process.env.BITRATE ?? 2_000_000);
 const AUDIO = process.env.AUDIO !== 'false';
 const TRAY = process.env.BUN_RDP_TRAY !== 'false';
-const HEADLESS = process.env.BUN_RDP_HEADLESS === 'true'; // service mode
-const NO_AUTH = process.env.BUN_RDP_NO_AUTH === 'true' || process.env.BUN_RDP_NO_AUTH === '1'; // dev mode — skip auth
-const HOST = process.env.HOST ?? '127.0.0.1';
+const HEADLESS = process.env.BUN_RDP_HEADLESS === 'true' || process.argv.includes('--headless');
+const NO_AUTH = process.env.BUN_RDP_NO_AUTH === 'true' || process.env.BUN_RDP_NO_AUTH === '1';
+const LAN_TRUST = process.env.BUN_RDP_LAN_TRUST !== 'false';
+const HOST = process.env.HOST ?? process.env.BUN_RDP_HOST ?? '0.0.0.0';
+const INSTANCE_ID = crypto.randomUUID();
+const MACHINE_NAME = process.env.BUN_RDP_HOSTNAME ?? (osHostname() || 'bun-rdp');
+
+// Interactive LAN mode: plain ws:// so the lobby can open remote peers without cert errors
+if (!HEADLESS && process.env.BUN_RDP_TLS === undefined) {
+  process.env.BUN_RDP_TLS = 'off';
+}
+
 // ── CLI flags ─────────────────────────────────────────────────────────────────
 if (process.argv.includes('--gen-secret')) {
   const { randomBytes } = await import('node:crypto');
@@ -33,9 +47,17 @@ async function main() {
   // ── Auto-updater (non-blocking) ───────────────────────────────────────────
   checkForUpdates().catch(() => {});
 
+  // ── Firewall (best-effort) ────────────────────────────────────────────────
+  ensureFirewallRules(PORT, Number(process.env.BUN_RDP_DISCOVERY_PORT ?? DISCOVERY_PORT)).catch(
+    () => {}
+  );
+
   // ── TLS ───────────────────────────────────────────────────────────────────
   const tlsCfg = await loadTlsConfig();
   const tls = tlsCfg ? { cert: tlsCfg.cert, key: tlsCfg.key } : undefined;
+  const httpProto = tls ? 'https' : 'http';
+  const wsProto = tls ? 'wss' : 'ws';
+  const lobbyUrl = `${httpProto}://127.0.0.1:${PORT}/`;
 
   // ── Screen capture ────────────────────────────────────────────────────────
   log.info('server', 'Initializing screen capture…');
@@ -59,14 +81,28 @@ async function main() {
     onBitrateChange: (br) => log.info('abr', `→ ${(br / 1000).toFixed(0)} kbps`),
   });
 
+  // ── Discovery ─────────────────────────────────────────────────────────────
+  const discovery = new LanDiscovery({
+    tcpPort: PORT,
+    instanceId: INSTANCE_ID,
+    hostname: MACHINE_NAME,
+    udpPort: Number(process.env.BUN_RDP_DISCOVERY_PORT ?? DISCOVERY_PORT),
+  });
+
   // ── Transport ─────────────────────────────────────────────────────────────
-  const transport = new WsTransport(PORT, tls);
+  const transport = new WsTransport(PORT, tls, HOST === '127.0.0.1' ? '0.0.0.0' : HOST);
+  transport.setHttpHandlers({
+    getPeers: () => discovery.listPeers(),
+    getSelf: () => discovery.selfInfo(),
+    serveStatic: serveEmbedded,
+  });
   const audit = transport.audit;
   const dirtyTracker = new DirtyRectTracker(width, height);
 
   const pings = new Map<string, number>();
   const clientIPs = new Map<string, string>();
   const pendingKeyframeClients = new Set<string>();
+  let trayIcon: TrayIcon | null = null;
 
   transport.on('connect', (id, ip) => {
     pings.set(id, 0);
@@ -82,36 +118,15 @@ async function main() {
     const ip = clientIPs.get(clientId) ?? '?';
     switch (msg.type) {
       case MessageType.AUTH: {
-        if (NO_AUTH) {
-          const sid = newSessionId();
-          transport.setAuthenticated(clientId, sid);
-          audit.authOk(ip, clientId, sid);
-          transport.send(clientId, {
-            type: MessageType.AUTH,
-            token: issueToken(sid),
-            sessionId: sid,
-          } as unknown as RdpMessage);
-          // Late joiners need an IDR — mark client and force next encode to keyframe
+        const accepted = tryAuthenticate(clientId, msg.token, ip);
+        if (accepted) {
           encoder.requestKeyframe();
           pendingKeyframeClients.add(clientId);
           log.info('server', `Client ${clientId} authenticated — keyframe requested`);
+          trayIcon?.notify('bun-rdp', `New session from ${ip}`);
         } else {
-          const result = verifyToken(msg.token);
-          if (result) {
-            transport.setAuthenticated(clientId, result.sessionId);
-            audit.authOk(ip, clientId, result.sessionId);
-            transport.send(clientId, {
-              type: MessageType.AUTH,
-              token: issueToken(result.sessionId),
-              sessionId: result.sessionId,
-            } as unknown as RdpMessage);
-            encoder.requestKeyframe();
-            pendingKeyframeClients.add(clientId);
-            log.info('server', `Client ${clientId} authenticated — keyframe requested`);
-          } else {
-            audit.authFail(ip, clientId);
-            transport.recordAuthFail(ip, clientId);
-          }
+          audit.authFail(ip, clientId);
+          transport.recordAuthFail(ip, clientId);
         }
         break;
       }
@@ -121,7 +136,6 @@ async function main() {
         if (msg.inputType === 'wheel') sendMouseWheel(msg.delta ?? 0);
         break;
       case MessageType.PING: {
-        // pings map stores 0 until first sample — fall back to the client's timestamp
         const sentAt = pings.get(clientId) ?? 0;
         abr.addSample(sentAt > 0 ? Date.now() - sentAt : Date.now() - msg.timestamp);
         transport.send(clientId, {
@@ -140,6 +154,51 @@ async function main() {
     }
   });
 
+  function tryAuthenticate(clientId: string, token: string, ip: string): boolean {
+    if (NO_AUTH) {
+      const sid = newSessionId();
+      transport.setAuthenticated(clientId, sid);
+      audit.authOk(ip, clientId, sid);
+      transport.send(clientId, {
+        type: MessageType.AUTH,
+        token: issueToken(sid),
+        sessionId: sid,
+      } as unknown as RdpMessage);
+      return true;
+    }
+
+    // LAN trust: token = lan:<instanceId> from a discovered private peer
+    if (LAN_TRUST && token.startsWith('lan:')) {
+      const peerId = token.slice(4);
+      const normalized = ip.startsWith('::ffff:') ? ip.slice(7) : ip;
+      if (isPrivateOrLoopback(normalized) && discovery.findPeer(normalized, peerId, 10_000)) {
+        const sid = newSessionId();
+        transport.setAuthenticated(clientId, sid);
+        audit.authOk(ip, clientId, sid);
+        transport.send(clientId, {
+          type: MessageType.AUTH,
+          token: issueToken(sid),
+          sessionId: sid,
+        } as unknown as RdpMessage);
+        log.info('server', `LAN trust accepted peer ${peerId} from ${normalized}`);
+        return true;
+      }
+    }
+
+    const result = verifyToken(token);
+    if (result) {
+      transport.setAuthenticated(clientId, result.sessionId);
+      audit.authOk(ip, clientId, result.sessionId);
+      transport.send(clientId, {
+        type: MessageType.AUTH,
+        token: issueToken(result.sessionId),
+        sessionId: result.sessionId,
+      } as unknown as RdpMessage);
+      return true;
+    }
+    return false;
+  }
+
   try {
     transport.start();
   } catch (e) {
@@ -147,6 +206,12 @@ async function main() {
       `[server] Failed to bind port ${PORT}: ${e instanceof Error ? e.message : e}. Another bun-rdp instance is likely running — stop it or set PORT.`
     );
     process.exit(1);
+  }
+
+  try {
+    await discovery.start();
+  } catch (e) {
+    log.warn('discovery', `UDP announce unavailable: ${e}`);
   }
 
   // ── Clipboard + Cursor ────────────────────────────────────────────────────
@@ -179,35 +244,50 @@ async function main() {
     }
   }
 
-  // ── System tray ───────────────────────────────────────────────────────────
-  if (TRAY && !HEADLESS) {
+  // ── Share link helpers ────────────────────────────────────────────────────
+  const lanAddresses = discovery.selfInfo().addresses;
+  const shareHost = lanAddresses[0] ?? '127.0.0.1';
+  const makeShareLink = () => {
     const sid = newSessionId();
     const token = issueOneTimeToken(sid);
-    const proto = tls ? 'wss' : 'ws';
-    const shareLink = `${proto}://${HOST}:${PORT}?token=${token}`;
+    return `${wsProto}://${shareHost}:${PORT}/ws?token=${token}`;
+  };
 
-    const trayIcon = new TrayIcon({
-      port: PORT,
-      getConnCount: () => transport.connectedCount,
-      getShareLink: () => shareLink,
-      onStop: () => {
-        log.info('server', 'Stopping via tray…');
-        process.exit(0);
-      },
-    });
+  // ── System tray ───────────────────────────────────────────────────────────
+  if (TRAY && !HEADLESS) {
+    const shareLink = makeShareLink();
     try {
+      trayIcon = new TrayIcon({
+        port: PORT,
+        lobbyUrl,
+        getConnCount: () => transport.connectedCount,
+        getShareLink: () => shareLink,
+        onStop: () => {
+          log.info('server', 'Stopping via tray…');
+          discovery.dispose();
+          process.exit(0);
+        },
+      });
       trayIcon.init();
     } catch (e) {
       log.warn('tray', `System tray unavailable: ${e}`);
+      trayIcon = null;
+    }
+  }
+
+  // ── Lobby window (interactive) ────────────────────────────────────────────
+  if (!HEADLESS) {
+    try {
+      openLobby({ url: lobbyUrl });
+    } catch (e) {
+      log.warn('webview', `Lobby window unavailable: ${e}`);
+      console.log(`[server] Open lobby: ${lobbyUrl}`);
     }
   }
 
   // ── One-time token CLI ────────────────────────────────────────────────────
   if (process.env.BUN_RDP_PRINT_TOKEN) {
-    const sid = newSessionId();
-    const token = issueOneTimeToken(sid);
-    const proto = tls ? 'wss' : 'ws';
-    console.log(`\n🔗 Share: ${proto}://${HOST}:${PORT}?token=${token}\n`);
+    console.log(`\n🔗 Share: ${makeShareLink()}\n`);
   }
 
   // ── Capture + encode loop ─────────────────────────────────────────────────
@@ -216,7 +296,6 @@ async function main() {
   const interval = Math.floor(1000 / FPS);
 
   setInterval(() => {
-    // No authenticated viewers → skip capture/encode (IDR is forced on auth)
     if (transport.authenticatedCount === 0) {
       skipCount++;
       return;
@@ -273,7 +352,7 @@ async function main() {
 
   log.info(
     'server',
-    `bun-rdp ready — ${tls ? 'wss' : 'ws'}://localhost:${PORT}  ${width}x${height}@${FPS}fps`
+    `bun-rdp ready — ${lobbyUrl}  ${width}x${height}@${FPS}fps  peers via UDP :${process.env.BUN_RDP_DISCOVERY_PORT ?? DISCOVERY_PORT}`
   );
 }
 

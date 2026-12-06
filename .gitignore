@@ -83,6 +83,10 @@ out
 dist
 .output
 
+# Compiled binaries (use dist/ via bun run build — never commit .exe)
+*.exe
+!installer/**/*.exe
+
 # Gatsby files
 .cache/
 # Comment in the public line in if your project uses Gatsby and not Next.js
